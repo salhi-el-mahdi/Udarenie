@@ -1,0 +1,21 @@
+{
+    "name": "@udarenie/epub-adapter",
+    "version": "0.0.1",
+    "private": true,
+    "license": "MIT",
+    "type": "module",
+    "exports": {
+        ".": "./src/index.ts"
+    },
+    "scripts": {
+        "test": "vitest run",
+        "test:watch": "vitest"
+    },
+    "dependencies": {
+        "@xmldom/xmldom": "^0.9.12"
+    },
+    "devDependencies": {
+        "@repo/typescript-config": "workspace:*",
+        "vitest": "^5.0.5"
+    }
+}
