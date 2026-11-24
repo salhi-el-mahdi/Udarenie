@@ -9,6 +9,17 @@ const chapter = `<?xml version="1.0" encoding="UTF-8"?>
 <p><img src="a.jpg" alt="Обложка"/>Текст</p>
 </body></html>`;
 
+const chapterWithStyleAndScript =
+    `<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<body>
+<style>p{}</style>
+<script>var a = "Привет";</script>
+<p>Текст</p>
+</body>
+</html>`;
+
+
 function normalize(xhtml: string): string {
     const doc = new DOMParser().parseFromString(xhtml, "application/xhtml+xml");
     return new XMLSerializer().serializeToString(doc);
@@ -105,6 +116,25 @@ describe("annotateChapter", () => {
 
         expect(result).toContain(
             '<script>const message = "Привет";</script>',
+        );
+
+        expect(result).toContain(
+            "<p>[Текст]</p>",
+        );
+    });
+
+    it("does not annotate style or script content in the body", () => {
+        const result = annotateChapter(
+            chapterWithStyleAndScript,
+            (text) => `[${text}]`,
+        );
+
+        expect(result).toContain(
+            "<style>p{}</style>",
+        );
+
+        expect(result).toContain(
+            '<script>var a = "Привет";</script>',
         );
 
         expect(result).toContain(
