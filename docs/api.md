@@ -23,20 +23,26 @@ The API can be configured with environment variables.
 | `PORT` | `4000` | The HTTP port the API listens on |
 | `UNKNOWN_WORDS_FILE` | `apps/api/data/unknown-words.jsonl` | Path to the JSON Lines file used for unknown-word reports |
 
-### Unknown-word reports
+## Privacy
 
-When the API encounters a word that is not present in the dictionary and meets the reporting rules, it records:
+Unknown-word reports are used to identify gaps in the dictionary.
 
-- the unknown word
-- its count within the request
+The API stores only:
+
+- unknown words
+- their counts within a request
 - a timestamp
 
-The original submitted text is never stored.
+The API does not store:
 
-Each line of the file is a complete JSON object:
+- the submitted text
+- IP addresses
+- user accounts
+- any information that identifies the sender
 
-```json
-{"at":"2026-01-01T00:00:00.000Z","words":[{"word":"тестирование","count":2}]}
+Unknown-word reports are written to a local `.jsonl` file, and that file is excluded from version control and must not be committed.
+
+Note that a hosting provider, reverse proxy, or other infrastructure may keep its own request logs. Such logging is outside the API's control and is not part of Udarenie's unknown-word reporting feature.
 
 ## Format
 
