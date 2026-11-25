@@ -40,3 +40,7 @@ packages/stress-engine/data/raw/
 packages/stress-engine/data/generated/
 
 apps/api/data
+
+# Sample books and annotated output
+*.epub
+packages/epub-adapter/samples/
