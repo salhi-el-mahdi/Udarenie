@@ -28,12 +28,12 @@ Suggested location in the repository: `docs/course/`. The `docs/` folder is wher
 | 11 | Licensing and open-source attribution | copyright, MIT, copyleft, CC BY-SA, NOTICE files, dependencies |
 | 12 | Writing documentation | kinds of docs, README, API reference, Markdown, rules for good docs |
 | 13 | Working with files in Node.js | paths, bytes and encodings, the fs toolbox, errors, safe writes, JSON Lines, testing with temporary folders |
+| 14 | File formats: ZIP, XML and EPUB | parse and serialize, ZIP entries, the XML tree, XHTML, EPUB structure, writing back safely, testing with fixtures, reports from real runs |
 
 ## Planned chapters
 
 Added after the matching part of the project is finished:
 
-- 14 File formats: ZIP, XML and EPUB
 - 15 Databases basics (storing unknown words)
 - 16 Browsers and CORS (calling the API from a web app)
 - 17 Docker and deployment
