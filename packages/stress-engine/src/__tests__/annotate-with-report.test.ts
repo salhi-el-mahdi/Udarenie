@@ -78,4 +78,14 @@ describe("annotateTextWithReport", () => {
 
         expect(annotationReport.unknownWords).toEqual([{ word: "тестирование", count: 1 }]);
     });
+
+    it("does not report known hyphenated words", () => {
+        let annotationReport = annotateTextWithReport("чем-то", dictionary);
+
+        expect(annotationReport.annotatedText).toBe(
+            annotateText("чем-то", dictionary),
+        );
+
+        expect(annotationReport.unknownWords).toEqual([]);
+    });
 });
