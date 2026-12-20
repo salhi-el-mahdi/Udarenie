@@ -19,10 +19,10 @@ Everything a program does with a file goes through the operating system: your co
 
 ## 2. Paths
 
-| Kind | Example | Meaning |
-|---|---|---|
+| Kind         | Example                          | Meaning                                     |
+| ------------ | -------------------------------- | ------------------------------------------- |
 | **Absolute** | `C:\Users\anna\data\words.jsonl` | The full address, from the root of the disk |
-| **Relative** | `data\words.jsonl` | An address from "where I am now" |
+| **Relative** | `data\words.jsonl`               | An address from "where I am now"            |
 
 "Where I am now" is the **current working directory**: the folder the program was started from. It is the single most common source of "works on my machine" bugs: a relative path means different files depending on where you launched the program.
 
@@ -40,13 +40,13 @@ const dataFile = fileURLToPath(new URL("../data/words.jsonl", import.meta.url));
 
 Useful `path` functions:
 
-| Function | What it does | Example result |
-|---|---|---|
-| `join(a, b, ...)` | Joins parts with the right separator | `join("data", "x.txt")` |
-| `dirname(p)` | The folder part | `dirname("a/b/c.txt")` is `a/b` |
-| `basename(p)` | The file name | `basename("a/b/c.txt")` is `c.txt` |
-| `extname(p)` | The extension | `.txt` |
-| `resolve(...)` | Makes an absolute path | |
+| Function          | What it does                         | Example result                     |
+| ----------------- | ------------------------------------ | ---------------------------------- |
+| `join(a, b, ...)` | Joins parts with the right separator | `join("data", "x.txt")`            |
+| `dirname(p)`      | The folder part                      | `dirname("a/b/c.txt")` is `a/b`    |
+| `basename(p)`     | The file name                        | `basename("a/b/c.txt")` is `c.txt` |
+| `extname(p)`      | The extension                        | `.txt`                             |
+| `resolve(...)`    | Makes an absolute path               |                                    |
 
 ## 3. What is inside a file: bytes and encodings
 
@@ -65,19 +65,28 @@ So:
 ## 4. The toolbox: `node:fs/promises`
 
 ```ts
-import { readFile, writeFile, appendFile, mkdir, readdir, rename, rm, mkdtemp } from "node:fs/promises";
+import {
+  readFile,
+  writeFile,
+  appendFile,
+  mkdir,
+  readdir,
+  rename,
+  rm,
+  mkdtemp,
+} from "node:fs/promises";
 ```
 
-| Function | Picture | Notes |
-|---|---|---|
-| `readFile(path, "utf8")` | Read the whole page | Without `"utf8"` you get a `Buffer` of bytes |
-| `writeFile(path, text)` | **Replace** the page with new text | Destroys the old contents. Creates the file if it does not exist |
-| `appendFile(path, text)` | **Add a line at the end** of the notebook | Keeps what is there. Creates the file if needed |
-| `mkdir(path, { recursive: true })` | Make the drawer (and the drawers it sits in) | With `recursive: true` it does not fail if the folder already exists |
-| `readdir(path)` | List what is in a drawer | Returns names; the order is not guaranteed, so sort if the order matters |
-| `rename(from, to)` | Move or rename | Effectively one step, which is why it is used for safe writes |
-| `rm(path, { recursive: true, force: true })` | Throw away a file or a whole folder | `force: true` means "no error if it is already gone". Dangerous: it does not ask |
-| `mkdtemp(prefix)` | Create a **new folder with a unique name** | Used for temporary workspaces |
+| Function                                     | Picture                                      | Notes                                                                            |
+| -------------------------------------------- | -------------------------------------------- | -------------------------------------------------------------------------------- |
+| `readFile(path, "utf8")`                     | Read the whole page                          | Without `"utf8"` you get a `Buffer` of bytes                                     |
+| `writeFile(path, text)`                      | **Replace** the page with new text           | Destroys the old contents. Creates the file if it does not exist                 |
+| `appendFile(path, text)`                     | **Add a line at the end** of the notebook    | Keeps what is there. Creates the file if needed                                  |
+| `mkdir(path, { recursive: true })`           | Make the drawer (and the drawers it sits in) | With `recursive: true` it does not fail if the folder already exists             |
+| `readdir(path)`                              | List what is in a drawer                     | Returns names; the order is not guaranteed, so sort if the order matters         |
+| `rename(from, to)`                           | Move or rename                               | Effectively one step, which is why it is used for safe writes                    |
+| `rm(path, { recursive: true, force: true })` | Throw away a file or a whole folder          | `force: true` means "no error if it is already gone". Dangerous: it does not ask |
+| `mkdtemp(prefix)`                            | Create a **new folder with a unique name**   | Used for temporary workspaces                                                    |
 
 `writeFile` versus `appendFile` is the distinction that matters most: one replaces, the other adds.
 
@@ -88,37 +97,70 @@ There are also synchronous versions (`readFileSync` and friends) that block ever
 Save this as `experiment-files.mjs` in a scratch folder (not in your repository) and run `node experiment-files.mjs`. It works in a temporary folder and cleans up after itself.
 
 ```js
-import { writeFile, appendFile, readFile, mkdir, mkdtemp, rm, readdir } from "node:fs/promises";
+import {
+  writeFile,
+  appendFile,
+  readFile,
+  mkdir,
+  mkdtemp,
+  rm,
+  readdir,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const dir = await mkdtemp(join(tmpdir(), "files-lesson-"));
-console.log("1. scratch folder created inside the temp folder:", dir.startsWith(tmpdir()));
+console.log(
+  "1. scratch folder created inside the temp folder:",
+  dir.startsWith(tmpdir()),
+);
 const file = join(dir, "notes.txt");
 
 await writeFile(file, "first\n");
 await writeFile(file, "second\n");
-console.log("2. after two writeFile calls:", JSON.stringify(await readFile(file, "utf8")));
+console.log(
+  "2. after two writeFile calls:",
+  JSON.stringify(await readFile(file, "utf8")),
+);
 
 await appendFile(file, "third\n");
 await appendFile(file, "fourth\n");
-console.log("3. after two appendFile calls:", JSON.stringify(await readFile(file, "utf8")));
+console.log(
+  "3. after two appendFile calls:",
+  JSON.stringify(await readFile(file, "utf8")),
+);
 
 await mkdir(join(dir, "a", "b"), { recursive: true });
 console.log("4. entries in the scratch folder:", (await readdir(dir)).sort());
 
-try { await readFile(join(dir, "missing.txt"), "utf8"); }
-catch (error) { console.log("5. reading a missing file fails with code:", error.code); }
+try {
+  await readFile(join(dir, "missing.txt"), "utf8");
+} catch (error) {
+  console.log("5. reading a missing file fails with code:", error.code);
+}
 
-try { await readFile(dir, "utf8"); }
-catch (error) { console.log("6. reading a folder as a file fails with code:", error.code); }
+try {
+  await readFile(dir, "utf8");
+} catch (error) {
+  console.log("6. reading a folder as a file fails with code:", error.code);
+}
 
 await writeFile(file, "тест\n");
 const bytes = await readFile(file);
-console.log("7. 'тест' + newline is", "тест\n".length, "characters but", bytes.length, "bytes");
+console.log(
+  "7. 'тест' + newline is",
+  "тест\n".length,
+  "characters but",
+  bytes.length,
+  "bytes",
+);
 
 await rm(dir, { recursive: true, force: true });
-try { await readdir(dir); } catch (error) { console.log("8. after rm, the folder is gone:", error.code); }
+try {
+  await readdir(dir);
+} catch (error) {
+  console.log("8. after rm, the folder is gone:", error.code);
+}
 ```
 
 Expected output (I ran it):
@@ -140,15 +182,15 @@ What each line teaches: (2) `writeFile` replaced the first line, so the word "fi
 
 File operations fail in predictable ways, and Node reports **an error with a `code`**:
 
-| Code | Meaning |
-|---|---|
-| `ENOENT` | No such file or directory ("error, no entry") |
-| `EEXIST` | It already exists |
-| `EISDIR` | It is a directory, but a file was expected |
-| `ENOTDIR` | A part of the path is a file, but a directory was expected |
-| `EACCES` / `EPERM` | No permission |
-| `ENOSPC` | The disk is full |
-| `ENOTEMPTY` | The directory still has contents |
+| Code               | Meaning                                                    |
+| ------------------ | ---------------------------------------------------------- |
+| `ENOENT`           | No such file or directory ("error, no entry")              |
+| `EEXIST`           | It already exists                                          |
+| `EISDIR`           | It is a directory, but a file was expected                 |
+| `ENOTDIR`          | A part of the path is a file, but a directory was expected |
+| `EACCES` / `EPERM` | No permission                                              |
+| `ENOSPC`           | The disk is full                                           |
+| `ENOTEMPTY`        | The directory still has contents                           |
 
 Reading the code:
 
@@ -159,7 +201,7 @@ try {
   if ((error as NodeJS.ErrnoException).code === "ENOENT") {
     // the file does not exist: explain how to create it
   } else {
-    throw error;      // anything else: do not hide it
+    throw error; // anything else: do not hide it
   }
 }
 ```
@@ -176,18 +218,21 @@ try {
 
 ## 8. Choosing a file format
 
-| Format | Good for | Watch out for |
-|---|---|---|
-| Plain text, TSV | Simple lists, sorted data you search | No structure beyond lines and tabs |
-| **JSON** | One structured document | You must rewrite the whole file to change it, and a half-written file is invalid |
-| **JSON Lines** (`.jsonl`) | Logs and records added over time | One complete JSON object per line, no commas between lines, no outer brackets |
-| CSV | Spreadsheets | Quoting rules are subtle |
+| Format                    | Good for                             | Watch out for                                                                    |
+| ------------------------- | ------------------------------------ | -------------------------------------------------------------------------------- |
+| Plain text, TSV           | Simple lists, sorted data you search | No structure beyond lines and tabs                                               |
+| **JSON**                  | One structured document              | You must rewrite the whole file to change it, and a half-written file is invalid |
+| **JSON Lines** (`.jsonl`) | Logs and records added over time     | One complete JSON object per line, no commas between lines, no outer brackets    |
+| CSV                       | Spreadsheets                         | Quoting rules are subtle                                                         |
 
 **Why JSON Lines for the unknown-word log:** adding a record is a single append; each line stands alone, so a script can read it line by line without loading everything; and a damaged last line cannot hurt the earlier ones. Reading it back:
 
 ```ts
 const text = await readFile(path, "utf8");
-const records = text.trim().split("\n").map((line) => JSON.parse(line));
+const records = text
+  .trim()
+  .split("\n")
+  .map((line) => JSON.parse(line));
 ```
 
 For very large files, read them as a stream (chapter 04) instead of loading everything.
@@ -208,28 +253,36 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 let dir: string;
-beforeEach(async () => { dir = await mkdtemp(join(tmpdir(), "myapp-")); });
-afterEach(async () => { await rm(dir, { recursive: true, force: true }); });
+beforeEach(async () => {
+  dir = await mkdtemp(join(tmpdir(), "myapp-"));
+});
+afterEach(async () => {
+  await rm(dir, { recursive: true, force: true });
+});
 ```
 
-  `tmpdir()` is the operating system's temporary folder (the same one `$env:TEMP` points to on Windows). `mkdtemp` adds a unique name to the prefix, so tests cannot collide. `let dir` is declared at the top but assigned before **every** test, so no test sees another's files.
+`tmpdir()` is the operating system's temporary folder (the same one `$env:TEMP` points to on Windows). `mkdtemp` adds a unique name to the prefix, so tests cannot collide. `let dir` is declared at the top but assigned before **every** test, so no test sees another's files.
+
 - Make output deterministic: inject anything that varies (the clock) so the test can check the exact content.
 - Test the error paths: a missing file (`ENOENT`), a directory where a file was expected (`EISDIR`).
 - To check that something was **not** created, read it and expect the `ENOENT` error.
-- Test through the real file system when the file *is* the feature, and use a fake when the file is incidental.
+- Test through the real file system when the file _is_ the feature, and use a fake when the file is incidental.
 
 ## 11. Walkthrough: a file-based store
 
 This is the function you wrote for the unknown-word log, one statement at a time:
 
 ```ts
-export function createFileUnknownWordStore(filePath: string, now: () => Date = () => new Date()): UnknownWordStore {
+export function createFileUnknownWordStore(
+  filePath: string,
+  now: () => Date = () => new Date(),
+): UnknownWordStore {
   return {
     async record(words) {
-      if (words.length === 0) return;                         // 1
-      await mkdir(dirname(filePath), { recursive: true });    // 2
-      const line = JSON.stringify({ at: now().toISOString(), words }) + "\n";   // 3
-      await appendFile(filePath, line, "utf8");               // 4
+      if (words.length === 0) return; // 1
+      await mkdir(dirname(filePath), { recursive: true }); // 2
+      const line = JSON.stringify({ at: now().toISOString(), words }) + "\n"; // 3
+      await appendFile(filePath, line, "utf8"); // 4
     },
   };
 }
@@ -244,13 +297,13 @@ If anything fails (a full disk, a directory in place of a file), the returned pr
 
 And what each of your tests proves:
 
-| Test | Proves |
-|---|---|
-| writes one line | The exact text, including Cyrillic and the timestamp |
-| appends | A second call adds a line and does not replace the first |
-| creates missing folders | Step 2 works for a path whose folders do not exist |
-| does nothing for an empty list | Step 1, and the file is not created (`ENOENT`) |
-| rejects when the path is a directory | Errors are not swallowed (`EISDIR`) |
+| Test                                 | Proves                                                   |
+| ------------------------------------ | -------------------------------------------------------- |
+| writes one line                      | The exact text, including Cyrillic and the timestamp     |
+| appends                              | A second call adds a line and does not replace the first |
+| creates missing folders              | Step 2 works for a path whose folders do not exist       |
+| does nothing for an empty list       | Step 1, and the file is not created (`ENOENT`)           |
+| rejects when the path is a directory | Errors are not swallowed (`EISDIR`)                      |
 
 ## 12. Editor note: `noUncheckedIndexedAccess`
 

@@ -25,8 +25,8 @@ A middleware is a function that sees every request before the route does. It rec
 
 ```ts
 app.use((req, res, next) => {
-  console.log(req.method, req.path);   // do something with the request
-  next();                              // pass it on (or answer and do NOT call next)
+  console.log(req.method, req.path); // do something with the request
+  next(); // pass it on (or answer and do NOT call next)
 });
 ```
 
@@ -34,13 +34,13 @@ app.use((req, res, next) => {
 
 Behavior worth knowing (Express 5):
 
-| Request | What `express.json()` does |
-|---|---|
-| valid JSON with the JSON content type | `req.body` is the parsed value |
-| no body, or a different content type | `req.body` is `undefined`, so your code must handle that |
-| malformed JSON | an error with `type: "entity.parse.failed"` (status 400) |
-| body over the size limit | an error with `type: "entity.too.large"` (status 413) |
-| a JSON array or number instead of an object | passes through as is, so you must check it |
+| Request                                     | What `express.json()` does                               |
+| ------------------------------------------- | -------------------------------------------------------- |
+| valid JSON with the JSON content type       | `req.body` is the parsed value                           |
+| no body, or a different content type        | `req.body` is `undefined`, so your code must handle that |
+| malformed JSON                              | an error with `type: "entity.parse.failed"` (status 400) |
+| body over the size limit                    | an error with `type: "entity.too.large"` (status 413)    |
+| a JSON array or number instead of an object | passes through as is, so you must check it               |
 
 ## 3. Validate the request
 
@@ -69,7 +69,11 @@ Create an error class that carries what the response needs:
 
 ```ts
 class HttpError extends Error {
-  constructor(readonly status: number, readonly code: ApiErrorCode, message: string) {
+  constructor(
+    readonly status: number,
+    readonly code: ApiErrorCode,
+    message: string,
+  ) {
     super(message);
   }
 }
@@ -82,10 +86,17 @@ Code that detects a problem simply throws `new HttpError(400, "INVALID_REQUEST",
 One place turns every problem into a response in your contract's shape:
 
 ```ts
-function errorHandler(err: unknown, _req: Request, res: Response, _next: NextFunction) {
-  if (err instanceof HttpError) { /* use its status, code and message */ return; }
+function errorHandler(
+  err: unknown,
+  _req: Request,
+  res: Response,
+  _next: NextFunction,
+) {
+  if (err instanceof HttpError) {
+    /* use its status, code and message */ return;
+  }
   // errors from express.json() have a `type` field: map them to 400 / 413
-  console.error(err);                                  // details go to the server log
+  console.error(err); // details go to the server log
   // send a generic 500: never the real error
 }
 ```
@@ -99,8 +110,8 @@ function errorHandler(err: unknown, _req: Request, res: Response, _next: NextFun
 A **not-found handler** is a normal middleware placed after all routes: if a request got that far, no route matched.
 
 ```ts
-app.use(notFoundHandler);   // after all routes
-app.use(errorHandler);      // very last
+app.use(notFoundHandler); // after all routes
+app.use(errorHandler); // very last
 ```
 
 ## 6. Writing good error messages
@@ -130,14 +141,14 @@ Read the first line (what), then find the first location inside your own project
 
 ## 8. Structure of a small API
 
-| File | Job |
-|---|---|
-| `app.ts` | `createApp(dependencies)`: builds the app, registers middleware, routes and handlers, **does not listen** |
-| `server.ts` | Loads real resources, calls `createApp`, calls `listen` on `process.env.PORT ?? 4000` |
-| `validate.ts` | Rules for incoming data |
-| `http-error.ts` | The error type with status and code |
-| `error-handlers.ts` | The not-found and error handlers |
-| `__tests__/` | Tests that use `supertest` against `createApp(stub)` |
+| File                | Job                                                                                                       |
+| ------------------- | --------------------------------------------------------------------------------------------------------- |
+| `app.ts`            | `createApp(dependencies)`: builds the app, registers middleware, routes and handlers, **does not listen** |
+| `server.ts`         | Loads real resources, calls `createApp`, calls `listen` on `process.env.PORT ?? 4000`                     |
+| `validate.ts`       | Rules for incoming data                                                                                   |
+| `http-error.ts`     | The error type with status and code                                                                       |
+| `error-handlers.ts` | The not-found and error handlers                                                                          |
+| `__tests__/`        | Tests that use `supertest` against `createApp(stub)`                                                      |
 
 Building the app in a function that receives its dependencies is what lets tests run it without a network or real data.
 

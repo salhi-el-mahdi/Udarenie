@@ -8,18 +8,18 @@ Almost every project uses other people's work (libraries, data, templates) and s
 
 ## 1. Copyright and why a license is needed
 
-In most countries, copyright arises **automatically** when a work is created. By default it is **"all rights reserved"**: nobody else may copy, modify or distribute it without permission, even if it is public on GitHub. A **license** is the written permission that says what others *may* do. Code with no license is visible but not reusable.
+In most countries, copyright arises **automatically** when a work is created. By default it is **"all rights reserved"**: nobody else may copy, modify or distribute it without permission, even if it is public on GitHub. A **license** is the written permission that says what others _may_ do. Code with no license is visible but not reusable.
 
 ## 2. Permissive and copyleft
 
-| Family | Idea | Examples |
-|---|---|---|
-| **Permissive** | Do nearly anything, including in closed products, as long as you keep the notice | MIT, BSD, Apache-2.0 |
-| **Weak copyleft** | Changes to *this* component must stay open; the rest of your product can be closed | LGPL, MPL-2.0 |
-| **Strong copyleft** | Anything built on it must be released under the same license | GPL-3.0 |
-| **Network copyleft** | As strong copyleft, and it also applies when the software is offered as a hosted service | AGPL-3.0 |
-| **Source-available** | You can read the code, but use is restricted (for example no commercial use). It is **not** open source | BSL, PolyForm |
-| **No license** | All rights reserved | |
+| Family               | Idea                                                                                                    | Examples             |
+| -------------------- | ------------------------------------------------------------------------------------------------------- | -------------------- |
+| **Permissive**       | Do nearly anything, including in closed products, as long as you keep the notice                        | MIT, BSD, Apache-2.0 |
+| **Weak copyleft**    | Changes to _this_ component must stay open; the rest of your product can be closed                      | LGPL, MPL-2.0        |
+| **Strong copyleft**  | Anything built on it must be released under the same license                                            | GPL-3.0              |
+| **Network copyleft** | As strong copyleft, and it also applies when the software is offered as a hosted service                | AGPL-3.0             |
+| **Source-available** | You can read the code, but use is restricted (for example no commercial use). It is **not** open source | BSL, PolyForm        |
+| **No license**       | All rights reserved                                                                                     |                      |
 
 ## 3. Reading the MIT license
 
@@ -37,23 +37,23 @@ The first line is `Copyright (c) <year> <holder>`.
 
 ## 4. Where licenses are declared
 
-| Where | What |
-|---|---|
-| `LICENSE` (root, no extension) | The full text. GitHub detects it and shows "MIT license" |
-| `package.json` | `"license": "MIT"`, using an **SPDX identifier** (the standard short codes: `MIT`, `Apache-2.0`, `GPL-3.0-only`). Private code that nobody may use is `UNLICENSED` |
-| `README.md` | One line naming the license and linking the file |
-| `NOTICE.md` | Credits and conditions for **other people's** material |
+| Where                          | What                                                                                                                                                               |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `LICENSE` (root, no extension) | The full text. GitHub detects it and shows "MIT license"                                                                                                           |
+| `package.json`                 | `"license": "MIT"`, using an **SPDX identifier** (the standard short codes: `MIT`, `Apache-2.0`, `GPL-3.0-only`). Private code that nobody may use is `UNLICENSED` |
+| `README.md`                    | One line naming the license and linking the file                                                                                                                   |
+| `NOTICE.md`                    | Credits and conditions for **other people's** material                                                                                                             |
 
 ## 5. Licenses for data and content
 
 Software licenses were written for code. Data, text and media usually use **Creative Commons (CC)** licenses, built from four elements:
 
-| Element | Meaning |
-|---|---|
-| **BY** (Attribution) | Credit the creator |
-| **SA** (ShareAlike) | Share adaptations under the same license |
-| **NC** (NonCommercial) | No commercial use |
-| **ND** (NoDerivatives) | No modified versions |
+| Element                | Meaning                                  |
+| ---------------------- | ---------------------------------------- |
+| **BY** (Attribution)   | Credit the creator                       |
+| **SA** (ShareAlike)    | Share adaptations under the same license |
+| **NC** (NonCommercial) | No commercial use                        |
+| **ND** (NoDerivatives) | No modified versions                     |
 
 `CC0` gives up rights entirely (public domain dedication). Databases can also carry **database rights** (in the EU, "sui generis" rights), which CC 4.0 licenses cover too.
 
@@ -61,16 +61,16 @@ Software licenses were written for code. Data, text and media usually use **Crea
 
 The license under which Wiktionary and the stress dataset are published. Reading the real text is a good exercise: the sections that matter are short.
 
-| Section | In plain words |
-|---|---|
-| 2(a)(1) | You may copy, share and adapt the material, for any purpose, including commercial use |
-| 2(a)(5)(c) | You may not add restrictions on recipients, including technical locks |
-| 3(a)(1) | **Attribution** when you share: identify the creators as the licensor asks, keep the copyright notice, refer to the license, refer to the disclaimer, link to the material, **say if you modified it** and keep earlier modification notes, and include the license text or a link |
-| 3(a)(2) | Any reasonable manner works: a link to a page with the information is enough |
-| 3(b) | **ShareAlike:** if you share your adapted version, it must be under the same license (this version or later) or one Creative Commons lists as compatible, with the license text or link and no added terms |
-| 4 | The same rules cover database rights |
-| 5 | Everything is "as is": no warranties, no liability |
-| 6 | Breaking the conditions ends your rights automatically, but they return if you fix the violation within 30 days of discovering it |
+| Section    | In plain words                                                                                                                                                                                                                                                                     |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2(a)(1)    | You may copy, share and adapt the material, for any purpose, including commercial use                                                                                                                                                                                              |
+| 2(a)(5)(c) | You may not add restrictions on recipients, including technical locks                                                                                                                                                                                                              |
+| 3(a)(1)    | **Attribution** when you share: identify the creators as the licensor asks, keep the copyright notice, refer to the license, refer to the disclaimer, link to the material, **say if you modified it** and keep earlier modification notes, and include the license text or a link |
+| 3(a)(2)    | Any reasonable manner works: a link to a page with the information is enough                                                                                                                                                                                                       |
+| 3(b)       | **ShareAlike:** if you share your adapted version, it must be under the same license (this version or later) or one Creative Commons lists as compatible, with the license text or link and no added terms                                                                         |
+| 4          | The same rules cover database rights                                                                                                                                                                                                                                               |
+| 5          | Everything is "as is": no warranties, no liability                                                                                                                                                                                                                                 |
+| 6          | Breaking the conditions ends your rights automatically, but they return if you fix the violation within 30 days of discovering it                                                                                                                                                  |
 
 Notice the trigger: most duties apply when you **share**.
 
@@ -85,13 +85,13 @@ Notice the trigger: most duties apply when you **share**.
 
 ShareAlike applies to **adapted material**: material derived from or based on the licensed data. It does not automatically reach everything that sits next to it. Roughly (and always subject to a lawyer's check for a real product):
 
-| Situation | What it means |
-|---|---|
-| Your server uses the dataset and users only receive results | The data is not shared, so ShareAlike is not triggered |
-| An app ships the converted dataset file | The file is shared adapted material: attribution, a statement of your changes, and CC BY-SA for that file. Your app's code is a separate work and is not forced open |
-| A **separate** file of entries you created yourself, from your own knowledge or from sources whose licenses allow it | Not derived from the dataset, so it can have its own license. The two files are a **collection**, not one adapted database |
-| Entries copied or derived from the dataset, or merged into the same file or database | Adapted material: CC BY-SA applies when you share it |
-| Entries taken from another source | That source's license applies to them |
+| Situation                                                                                                            | What it means                                                                                                                                                        |
+| -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Your server uses the dataset and users only receive results                                                          | The data is not shared, so ShareAlike is not triggered                                                                                                               |
+| An app ships the converted dataset file                                                                              | The file is shared adapted material: attribution, a statement of your changes, and CC BY-SA for that file. Your app's code is a separate work and is not forced open |
+| A **separate** file of entries you created yourself, from your own knowledge or from sources whose licenses allow it | Not derived from the dataset, so it can have its own license. The two files are a **collection**, not one adapted database                                           |
+| Entries copied or derived from the dataset, or merged into the same file or database                                 | Adapted material: CC BY-SA applies when you share it                                                                                                                 |
+| Entries taken from another source                                                                                    | That source's license applies to them                                                                                                                                |
 
 The key idea is **separation**: keep third-party data and your own data in separate files, and combine them at runtime (for example a dictionary that checks your file first and then the dataset). Merging them into a single database is what turns the whole thing into adapted material. Section 4(b) of the license says exactly that for databases: a database in which you have database rights that includes a substantial portion of the licensed contents is itself adapted material.
 
@@ -110,7 +110,7 @@ Your project also uses hundreds of packages, each with its own license. Most are
 
 ## 10. Names and trademarks
 
-A trademark protects a **name or logo**, separately from copyright. A code license does not grant trademark rights. You may say that you *started from* a template or *use* a product, but you must not suggest endorsement ("not affiliated with ...").
+A trademark protects a **name or logo**, separately from copyright. A code license does not grant trademark rights. You may say that you _started from_ a template or _use_ a product, but you must not suggest endorsement ("not affiliated with ...").
 
 ## 11. Choosing a license for your own project
 

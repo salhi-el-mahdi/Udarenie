@@ -9,11 +9,13 @@ Code that works today but cannot be tested, changed or trusted tomorrow is a lia
 A **pure function** returns the same output for the same input and does nothing else: no files, no network, no changing outside variables. Anything else is a **side effect**.
 
 ```ts
-function isVowel(letter: string): boolean {      // pure
+function isVowel(letter: string): boolean {
+  // pure
   return "аеёиоуыэюя".includes(letter.toLowerCase());
 }
 
-async function save(text: string) {              // has a side effect (writes a file)
+async function save(text: string) {
+  // has a side effect (writes a file)
   await writeFile("out.txt", text);
 }
 ```
@@ -28,7 +30,7 @@ Examples of useful separations:
 
 - **Build time vs run time.** Do slow, careful work (downloading, validating, converting) once in a build step, so that the running program can be simple and fast.
 - **Rules vs mechanics.** "Should we show this mark?" (a rule that may change, or become a user setting) is separate from "insert the mark" (mechanical).
-- **Wiring vs logic.** The code that *creates and connects* the parts (a server's startup file) is separate from the code that *does the work*.
+- **Wiring vs logic.** The code that _creates and connects_ the parts (a server's startup file) is separate from the code that _does the work_.
 
 ## 3. Interfaces: depend on a shape, not on a thing
 
@@ -45,15 +47,19 @@ Any object with that shape qualifies: a hash table, a binary search over a file,
 
 ## 4. Dependency injection
 
-A **dependency** is something a function needs to do its job. **Dependency injection** means the function *receives* its dependencies (usually as parameters) instead of fetching or creating them itself.
+A **dependency** is something a function needs to do its job. **Dependency injection** means the function _receives_ its dependencies (usually as parameters) instead of fetching or creating them itself.
 
 ```ts
 // Hard-wired: knows where its dictionary comes from
 import { dictionary } from "./load-dictionary";
-function annotate(word: string) { return dictionary.get(word); }
+function annotate(word: string) {
+  return dictionary.get(word);
+}
 
 // Injected: knows only the interface
-function annotate(word: string, dictionary: StressDictionary) { return dictionary.get(word); }
+function annotate(word: string, dictionary: StressDictionary) {
+  return dictionary.get(word);
+}
 ```
 
 The picture: a lamp wired into the wall can only use that wall; a lamp with a plug works with any socket.
@@ -63,7 +69,7 @@ What it buys you:
 1. **Testability.** A test passes a tiny stub instead of loading a huge file.
 2. **No hidden side effects on import.** Nothing is loaded just because a file was imported.
 3. **Swappable parts.** Replace the implementation (a cache, a database) without touching the code that uses it.
-4. **Wrappers.** A cache can be an object with the *same* interface that wraps another one:
+4. **Wrappers.** A cache can be an object with the _same_ interface that wraps another one:
 
 ```ts
 function withCache(inner: StressDictionary): StressDictionary {

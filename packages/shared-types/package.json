@@ -1,13 +1,13 @@
 {
-    "name": "@udarenie/shared-types",
-    "version": "0.0.1",
-    "private": true,
-    "license": "MIT",
-    "type": "module",
-    "exports": {
-        ".": "./src/index.ts"
-    },
-    "devDependencies": {
-        "@repo/typescript-config": "workspace:*"
-    }
+  "name": "@udarenie/shared-types",
+  "version": "0.0.1",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*"
+  }
 }

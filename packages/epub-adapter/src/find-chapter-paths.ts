@@ -2,63 +2,60 @@ import { DOMParser } from "@xmldom/xmldom";
 import { posix } from "node:path";
 
 export function findChapterPaths(opfXml: string, opfPath: string): string[] {
-    const doc = new DOMParser().parseFromString(opfXml, "text/xml");
-    const spine = doc.getElementsByTagName("spine").item(0);
+  const doc = new DOMParser().parseFromString(opfXml, "text/xml");
+  const spine = doc.getElementsByTagName("spine").item(0);
 
-    if (spine === null) {
-        throw new Error(
-            "OPF package has no spine element",
-        );
+  if (spine === null) {
+    throw new Error("OPF package has no spine element");
+  }
+
+  const manifest = new Map<string, { href: string; type: string }>();
+
+  const itemElements = doc.getElementsByTagName("item");
+
+  for (let i = 0; i < itemElements.length; i++) {
+    const element = itemElements.item(i);
+
+    if (element === null) {
+      continue;
     }
 
-    const manifest = new Map<
-        string,
-        { href: string; type: string }
-    >();
+    const id = element.getAttribute("id");
+    const href = element.getAttribute("href");
+    const type = element.getAttribute("media-type");
 
-    const itemElements = doc.getElementsByTagName("item");
-
-    for (let i = 0; i < itemElements.length; i++) {
-        const element = itemElements.item(i);
-
-        if (element === null) {
-            continue;
-        }
-
-        const id = element.getAttribute("id");
-        const href = element.getAttribute("href");
-        const type = element.getAttribute("media-type");
-
-        if (id === null || href === null || type === null) {
-            continue;
-        }
-
-        manifest.set(id, { href, type });
+    if (id === null || href === null || type === null) {
+      continue;
     }
 
-    const result: string[] = [];
+    manifest.set(id, { href, type });
+  }
 
-    const itemrefs = doc.getElementsByTagName("itemref");
+  const result: string[] = [];
 
-    for (let i = 0; i < itemrefs.length; i++) {
-        const idref = itemrefs.item(i)?.getAttribute("idref");
+  const itemrefs = doc.getElementsByTagName("itemref");
 
-        if (idref === null || idref === undefined) {
-            continue;
-        }
+  for (let i = 0; i < itemrefs.length; i++) {
+    const idref = itemrefs.item(i)?.getAttribute("idref");
 
-        const item = manifest.get(idref);
-
-        if (item === undefined) {
-            throw new Error(`spine refers to the unknown manifest id "${idref}"`);
-        }
-
-        if (item.type !== "application/xhtml+xml") {
-            continue;
-        }
-
-        result.push(posix.join(posix.dirname(opfPath), decodeURIComponent(item.href)));
+    if (idref === null || idref === undefined) {
+      continue;
     }
 
-    return result;
+    const item = manifest.get(idref);
+
+    if (item === undefined) {
+      throw new Error(`spine refers to the unknown manifest id "${idref}"`);
+    }
+
+    if (item.type !== "application/xhtml+xml") {
+      continue;
+    }
+
+    result.push(
+      posix.join(posix.dirname(opfPath), decodeURIComponent(item.href)),
+    );
+  }
+
+  return result;
 }

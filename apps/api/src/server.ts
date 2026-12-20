@@ -7,23 +7,23 @@ import { createFileUnknownWordStore } from "./file-unknown-word-store";
 const PORT = Number(process.env.PORT ?? 4000);
 
 const defaultPath = fileURLToPath(
-    new URL("../data/unknown-words.jsonl", import.meta.url),
+  new URL("../data/unknown-words.jsonl", import.meta.url),
 );
 
 const unknownWordsFile = process.env.UNKNOWN_WORDS_FILE ?? defaultPath;
 
 async function main() {
-    const dictionary = await loadDictionary();
+  const dictionary = await loadDictionary();
 
-    const store = createFileUnknownWordStore(unknownWordsFile);
+  const store = createFileUnknownWordStore(unknownWordsFile);
 
-    const app = createApp(dictionary, store);
+  const app = createApp(dictionary, store);
 
-    app.listen(PORT, () => {
-        console.log(
-            `Udarenie API listening on http://localhost:${PORT} (${dictionary.size} dictionary entries)`
-        );
-    });
+  app.listen(PORT, () => {
+    console.log(
+      `Udarenie API listening on http://localhost:${PORT} (${dictionary.size} dictionary entries)`,
+    );
+  });
 }
 
 main();

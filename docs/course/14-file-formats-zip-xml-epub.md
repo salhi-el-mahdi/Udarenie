@@ -14,14 +14,14 @@ Real programs rarely work on plain text. They read documents, archives and books
 
 A ZIP file holds many files (called **entries**), usually compressed, plus a directory of where each one is.
 
-| Idea | What to know |
-|---|---|
-| Entry names | Always use **forward slashes**: `OEBPS/title.html`. On Windows, `path.join` produces backslashes, so for names inside a ZIP (and URLs) use `path.posix.join` and `posix.dirname`. A path inside a ZIP is not a file-system path |
-| Compression | Per entry: **STORE** (none) or **DEFLATE** (the common one). Images are already compressed, so deflating them gains little |
-| Order | Entries have an order. Some formats depend on it |
-| Folders | A folder can be its own entry (`META-INF/`). Libraries often recreate them from file paths |
-| Dates | Each entry carries a timestamp. Preserve it to keep a rewritten archive reproducible |
-| Binary or text | Read **bytes** for anything you do not edit (images), and decode to text only for what you edit. Reading an image as text and writing it back corrupts it |
+| Idea           | What to know                                                                                                                                                                                                                    |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Entry names    | Always use **forward slashes**: `OEBPS/title.html`. On Windows, `path.join` produces backslashes, so for names inside a ZIP (and URLs) use `path.posix.join` and `posix.dirname`. A path inside a ZIP is not a file-system path |
+| Compression    | Per entry: **STORE** (none) or **DEFLATE** (the common one). Images are already compressed, so deflating them gains little                                                                                                      |
+| Order          | Entries have an order. Some formats depend on it                                                                                                                                                                                |
+| Folders        | A folder can be its own entry (`META-INF/`). Libraries often recreate them from file paths                                                                                                                                      |
+| Dates          | Each entry carries a timestamp. Preserve it to keep a rewritten archive reproducible                                                                                                                                            |
+| Binary or text | Read **bytes** for anything you do not edit (images), and decode to text only for what you edit. Reading an image as text and writing it back corrupts it                                                                       |
 
 Each entry starts with a small **header**. Useful fact for tests: in the first header, bytes 8–9 hold the compression method (`0` means stored), bytes 26–27 hold the length of the entry's name, and the name starts at byte 30. Reading those lets a test prove that the first entry is stored.
 
@@ -45,23 +45,25 @@ p  (element, with the attribute class)
 └── "\u00a0!"   (text node)
 ```
 
-| Node type | Number | Notes |
-|---|---|---|
-| Element | 1 | Has a name and children |
-| Text | 3 | The actual text. Where the words of a book live |
-| Comment | 8 | Not text to change |
-| Document | 9 | The root |
+| Node type | Number | Notes                                           |
+| --------- | ------ | ----------------------------------------------- |
+| Element   | 1      | Has a name and children                         |
+| Text      | 3      | The actual text. Where the words of a book live |
+| Comment   | 8      | Not text to change                              |
+| Document  | 9      | The root                                        |
 
 Walking a tree: a node has a `firstChild`, each child has a `nextSibling`, and you recurse into elements.
 
 ```ts
-for (let child = node.firstChild; child; child = child.nextSibling) { /* ... */ }
+for (let child = node.firstChild; child; child = child.nextSibling) {
+  /* ... */
+}
 ```
 
 **XHTML** is HTML written as strict XML: every tag closed, attribute values quoted, names case-sensitive, so a real XML parser can read it. Details you meet in real files:
 
 - An **XML declaration** (`<?xml version="1.0" encoding="UTF-8"?>`) and a **DOCTYPE** at the top. Both must survive a rewrite.
-- **Entities.** `&#160;` is a *numeric* entity for the non-breaking space; `&nbsp;` is a *named* one. After parsing, both become the single character U+00A0. When you write the file back, it may appear as the raw character instead of the entity. Both display the same, but the file is no longer **byte-identical**. Tests should compare parsed content, not bytes.
+- **Entities.** `&#160;` is a _numeric_ entity for the non-breaking space; `&nbsp;` is a _named_ one. After parsing, both become the single character U+00A0. When you write the file back, it may appear as the raw character instead of the entity. Both display the same, but the file is no longer **byte-identical**. Tests should compare parsed content, not bytes.
 - **Namespaces** (`xmlns="http://www.w3.org/1999/xhtml"`) say which vocabulary the tags belong to.
 - **Self-closing tags** (`<br/>`, `<img ... />`) are normal.
 - Elements whose text is not prose: `<head>` (with `<title>`), `<style>`, `<script>`. A text walker must skip them.
@@ -87,11 +89,11 @@ OEBPS/toc.ncx, style.css, cover.jpg ...
 
 The **package file (OPF)** has three parts:
 
-| Part | What it is |
-|---|---|
-| **metadata** | Title, author, language |
+| Part         | What it is                                                                        |
+| ------------ | --------------------------------------------------------------------------------- |
+| **metadata** | Title, author, language                                                           |
 | **manifest** | A list of every file in the book, each with an `id`, an `href` and a `media-type` |
-| **spine** | The **reading order**: a list of manifest ids |
+| **spine**    | The **reading order**: a list of manifest ids                                     |
 
 How to find the chapters: read `container.xml` to find the OPF; read the manifest into a map from id to file; walk the spine in order; keep the items whose media type is `application/xhtml+xml`.
 

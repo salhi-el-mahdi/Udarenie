@@ -8,12 +8,12 @@ Almost every program handles text, and text has surprises: characters that are t
 
 These four words describe different things:
 
-| Word | Meaning | Example |
-|---|---|---|
-| **Code point** | The number Unicode assigns to a character | `Я` is U+042F |
-| **UTF-16 code unit** | JavaScript's internal unit; `.length` and indexing count these | most characters are 1 unit, emoji are 2 |
-| **UTF-8 byte** | What files and networks usually contain | ASCII letters 1 byte, Cyrillic 2, emoji 4 |
-| **Glyph** | What you see on screen | |
+| Word                 | Meaning                                                        | Example                                   |
+| -------------------- | -------------------------------------------------------------- | ----------------------------------------- |
+| **Code point**       | The number Unicode assigns to a character                      | `Я` is U+042F                             |
+| **UTF-16 code unit** | JavaScript's internal unit; `.length` and indexing count these | most characters are 1 unit, emoji are 2   |
+| **UTF-8 byte**       | What files and networks usually contain                        | ASCII letters 1 byte, Cyrillic 2, emoji 4 |
+| **Glyph**            | What you see on screen                                         |                                           |
 
 ```js
 "Привет".length                 // 6   (code units)
@@ -33,39 +33,39 @@ Practical rules:
 Some characters have no width of their own and attach to the one before them. The classic example is the combining acute accent **U+0301**:
 
 ```js
-"а\u0301"                // "а́"  (two code points, displayed as one accented letter)
-"é".normalize("NFD").length   // 2  (e + combining accent)
-"é".normalize("NFC").length   // 1  (single precomposed character)
+"а\u0301"; // "а́"  (two code points, displayed as one accented letter)
+"é".normalize("NFD").length; // 2  (e + combining accent)
+"é".normalize("NFC").length; // 1  (single precomposed character)
 ```
 
 - Write them in source code as **escape sequences** (`"\u0301"`) so they are visible and cannot be altered by editors or copy-paste.
-- A combining mark attaches to the **preceding** character. Some terminals display it over the *next* one; that is a rendering quirk, not an error in the string. Check by printing code points:
+- A combining mark attaches to the **preceding** character. Some terminals display it over the _next_ one; that is a rendering quirk, not an error in the string. Check by printing code points:
 
 ```js
-[..."Это"].map((c) => c.codePointAt(0).toString(16))   // ["42d", "442", "43e"]
+[..."Это"].map((c) => c.codePointAt(0).toString(16)); // ["42d", "442", "43e"]
 ```
 
-- *Normalization* (NFC / NFD) converts between composed and decomposed forms. Comparing text from different sources may require normalizing first.
+- _Normalization_ (NFC / NFD) converts between composed and decomposed forms. Comparing text from different sources may require normalizing first.
 
 ## 3. Regular expressions: the building blocks
 
 A regular expression (regex) is a pattern that describes a set of strings.
 
-| Piece | Meaning |
-|---|---|
-| `abc` | the literal text |
-| `[abc]` | any one of these characters |
-| `[a-z]` | any one in the range |
-| `[^abc]` | any one character **except** these |
-| `.` | any character except line terminators |
-| `[\s\S]` | any character at all (including newlines) |
-| `\d` `\s` | a digit, a whitespace character |
+| Piece       | Meaning                                                        |
+| ----------- | -------------------------------------------------------------- |
+| `abc`       | the literal text                                               |
+| `[abc]`     | any one of these characters                                    |
+| `[a-z]`     | any one in the range                                           |
+| `[^abc]`    | any one character **except** these                             |
+| `.`         | any character except line terminators                          |
+| `[\s\S]`    | any character at all (including newlines)                      |
+| `\d` `\s`   | a digit, a whitespace character                                |
 | `+` `*` `?` | one or more / zero or more / zero or one of the previous thing |
-| `{2,4}` | between 2 and 4 of the previous thing |
-| `a\|b` | `a` or `b` |
-| `(...)` | a group (also captures what it matched) |
-| `(?:...)` | a group that does **not** capture (just groups) |
-| `^` `$` | start of text, end of text |
+| `{2,4}`     | between 2 and 4 of the previous thing                          |
+| `a\|b`      | `a` or `b`                                                     |
+| `(...)`     | a group (also captures what it matched)                        |
+| `(?:...)`   | a group that does **not** capture (just groups)                |
+| `^` `$`     | start of text, end of text                                     |
 
 Flags go after the closing slash: `g` (find all matches), `u` (treat text as Unicode), `i` (ignore case), `s` (let `.` match newlines).
 
@@ -82,12 +82,15 @@ Flags go after the closing slash: `g` (find all matches), `u` (treat text as Uni
 ## 4. Regex habits that prevent bugs
 
 - **Order of alternatives matters.** Put the most specific first and a catch-all last.
-- **`match` with `g` returns only the matches** and silently discards everything in between. If you need the *whole* text split into pieces, add a catch-all alternative so nothing is skipped.
+- **`match` with `g` returns only the matches** and silently discards everything in between. If you need the _whole_ text split into pieces, add a catch-all alternative so nothing is skipped.
 - **A shape you use in two places should be defined once.** Write each piece as a regex literal, take its `.source`, and combine them:
 
 ```js
 const WORD = /[a-z]+(?:-[a-z]+)*/;
-const TOKEN = new RegExp([WORD, /\s+/, /[\s\S]/].map((r) => r.source).join("|"), "gu");
+const TOKEN = new RegExp(
+  [WORD, /\s+/, /[\s\S]/].map((r) => r.source).join("|"),
+  "gu",
+);
 const WORD_ONLY = new RegExp(`^(?:${WORD.source})$`, "u");
 ```
 
@@ -95,14 +98,14 @@ This avoids the backslash-doubling problems of writing regexes inside strings, a
 
 - **Anchors `^` and `$` turn "contains" into "is".** `/\d+/.test("a1")` is true, `/^\d+$/.test("a1")` is false.
 - Avoid nested repeats like `(a+)+`. They can take exponential time on bad input.
-- Test regexes on a site like regex101.com (choose the *ECMAScript / JavaScript* flavor and the same flags).
+- Test regexes on a site like regex101.com (choose the _ECMAScript / JavaScript_ flavor and the same flags).
 
 ## 5. Lossless tokenizing
 
 A **tokenizer** cuts text into pieces. The safe rule is the **round-trip invariant**: joining the tokens must give back the exact input.
 
 ```js
-tokens.join("") === input
+tokens.join("") === input;
 ```
 
 Test it with nasty input (quotes, dashes, digits, newlines, an empty string). Any character not claimed by a specific pattern must be claimed by a catch-all.

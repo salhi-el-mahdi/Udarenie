@@ -2,7 +2,10 @@ export { annotateWord } from "./stress/annotate-word";
 export { annotateText } from "./stress/annotate-text";
 export { createBinaryDictionary } from "./dictionary/binary-dictionary";
 export { loadDictionary } from "./dictionary/load-dictionary";
-export { annotateTextWithReport } from "./stress/annotate-with-report"
+export { annotateTextWithReport } from "./stress/annotate-with-report";
 
 export type { StressDictionary } from "./dictionary/binary-dictionary";
-export type { UnknownWordCount, AnnotationReport } from "./stress/annotate-with-report"
+export type {
+  UnknownWordCount,
+  AnnotationReport,
+} from "./stress/annotate-with-report";

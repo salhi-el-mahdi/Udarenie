@@ -29,25 +29,25 @@ Content-Type: application/json; charset=utf-8
 { "annotatedText": "some text" }
 ```
 
-| Term | Meaning |
-|---|---|
-| **URL** | The address: `http://localhost:4000/health` |
-| **Host and port** | `localhost` is this computer. The port is like an apartment number: one machine can run many servers on different ports (the web dev server often uses 3000, so an API uses 4000) |
-| **Endpoint / route** | A path that does one job (`/health`, `/stress`) |
-| **Method** | The kind of request (see below) |
-| **Header** | A label attached to a request or response, such as `Content-Type: application/json` |
-| **Body** | The data being sent |
-| **JSON** | A text format for structured data: `{ "key": value }`. The standard for web APIs |
-| **Status code** | A number in the response saying how it went |
+| Term                 | Meaning                                                                                                                                                                           |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **URL**              | The address: `http://localhost:4000/health`                                                                                                                                       |
+| **Host and port**    | `localhost` is this computer. The port is like an apartment number: one machine can run many servers on different ports (the web dev server often uses 3000, so an API uses 4000) |
+| **Endpoint / route** | A path that does one job (`/health`, `/stress`)                                                                                                                                   |
+| **Method**           | The kind of request (see below)                                                                                                                                                   |
+| **Header**           | A label attached to a request or response, such as `Content-Type: application/json`                                                                                               |
+| **Body**             | The data being sent                                                                                                                                                               |
+| **JSON**             | A text format for structured data: `{ "key": value }`. The standard for web APIs                                                                                                  |
+| **Status code**      | A number in the response saying how it went                                                                                                                                       |
 
 ## 3. Methods
 
-| Method | Meaning | Body? |
-|---|---|---|
-| `GET` | Give me something. Should not change anything. | no |
-| `POST` | Here is data, process it or create something | yes |
-| `PUT` / `PATCH` | Replace / partially update something | yes |
-| `DELETE` | Remove something | usually no |
+| Method          | Meaning                                        | Body?      |
+| --------------- | ---------------------------------------------- | ---------- |
+| `GET`           | Give me something. Should not change anything. | no         |
+| `POST`          | Here is data, process it or create something   | yes        |
+| `PUT` / `PATCH` | Replace / partially update something           | yes        |
+| `DELETE`        | Remove something                               | usually no |
 
 Why `POST` and not `GET` for sending text to be processed? `GET` has no body, so the data would have to go in the URL, which has length limits and is stored in logs. `POST` carries a body of reasonable size and is the convention for "send data to be processed", even when nothing on the server changes.
 
@@ -55,22 +55,22 @@ Why `POST` and not `GET` for sending text to be processed? `GET` has no body, so
 
 The first three digits tell the client what happened. The family is the key idea:
 
-| Family | Meaning |
-|---|---|
-| **2xx** | Success |
-| **4xx** | The **client** did something wrong (fix the request) |
+| Family  | Meaning                                                   |
+| ------- | --------------------------------------------------------- |
+| **2xx** | Success                                                   |
+| **4xx** | The **client** did something wrong (fix the request)      |
 | **5xx** | The **server** failed (not the client's fault; report it) |
 
-| Code | Name | Typical use |
-|---|---|---|
-| 200 | OK | It worked |
-| 201 | Created | A new thing was created |
-| 400 | Bad Request | Malformed or invalid request |
-| 401 / 403 | Unauthorized / Forbidden | Not logged in / not allowed |
-| 404 | Not Found | That address does not exist |
-| 413 | Payload Too Large | The request body is over the limit |
-| 429 | Too Many Requests | Rate limit exceeded |
-| 500 | Internal Server Error | A bug or failure on the server |
+| Code      | Name                     | Typical use                        |
+| --------- | ------------------------ | ---------------------------------- |
+| 200       | OK                       | It worked                          |
+| 201       | Created                  | A new thing was created            |
+| 400       | Bad Request              | Malformed or invalid request       |
+| 401 / 403 | Unauthorized / Forbidden | Not logged in / not allowed        |
+| 404       | Not Found                | That address does not exist        |
+| 413       | Payload Too Large        | The request body is over the limit |
+| 429       | Too Many Requests        | Rate limit exceeded                |
+| 500       | Internal Server Error    | A bug or failure on the server     |
 
 ## 5. Designing the contract
 
@@ -94,7 +94,7 @@ Write the contract as **shared types** that both sides import, so a mismatch is 
 1. **The app:** `const app = express();`
 2. **A route:** "when a request with this method and path arrives, run this handler": `app.get("/health", handler)`.
 3. **A handler:** a function `(req, res) => { ... }`. `req` describes the request, `res` is how you answer: `res.json(body)` sends JSON; `res.status(400).json(body)` sets the code first. Send exactly one response.
-4. **Middleware:** functions every request passes through *before* the route, for example one that reads JSON bodies. Think of a security check at an entrance.
+4. **Middleware:** functions every request passes through _before_ the route, for example one that reads JSON bodies. Think of a security check at an entrance.
 
 ```ts
 import express from "express";
@@ -106,7 +106,7 @@ export function createApp(dictionary: StressDictionary) {
     res.json({ status: "ok", dictionaryEntries: dictionary.size });
   });
 
-  return app;                       // does not listen; the caller decides
+  return app; // does not listen; the caller decides
 }
 ```
 
@@ -145,7 +145,7 @@ HTTP carries **bytes**, not text. Text is turned into bytes by an **encoding** (
 - The `Content-Type` header can declare it: `application/json; charset=utf-8`. JSON is defined to be UTF-8, and servers like Express read it that way.
 - If a client encodes with a **narrower encoding** (for example Latin-1, which has no Cyrillic, Greek or Chinese letters), characters it cannot represent are replaced with `?` **before they are sent**. The server then receives genuine question marks. It did nothing wrong, and nothing on the server can restore what was lost.
 - Garbled text with odd symbols (`Ð¿Ñ€Ð¸Ð²ÐµÑ‚`) is the opposite mistake: UTF-8 bytes decoded with the wrong encoding. It is called **mojibake**.
-- **How to tell which side is at fault:** test the server from code that is known to send UTF-8 (a supertest test, or a small Node script). If that works, the fault is in the client or the terminal. A terminal can also *display* correct text as `?` when its output encoding is not UTF-8, so check the actual characters (for example, ask whether the result contains a specific code point) instead of trusting how it looks.
+- **How to tell which side is at fault:** test the server from code that is known to send UTF-8 (a supertest test, or a small Node script). If that works, the fault is in the client or the terminal. A terminal can also _display_ correct text as `?` when its output encoding is not UTF-8, so check the actual characters (for example, ask whether the result contains a specific code point) instead of trusting how it looks.
 - Windows PowerShell 5.1 is a known trap: a string passed to `Invoke-RestMethod -Body` without a charset is encoded in a narrow legacy encoding. Send UTF-8 bytes explicitly and declare the charset:
 
 ```powershell

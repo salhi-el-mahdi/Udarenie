@@ -30,14 +30,14 @@ GitHub dataset ──download──▶ data/raw/ru-stress-dict.gz
 
 Folder roles in the package:
 
-| Folder | Purpose |
-|---|---|
-| `src/` | Code that ships as the engine. |
-| `src/__tests__/` | Tests, kept apart from product code (a future build can exclude them). |
+| Folder                   | Purpose                                                                                |
+| ------------------------ | -------------------------------------------------------------------------------------- |
+| `src/`                   | Code that ships as the engine.                                                         |
+| `src/__tests__/`         | Tests, kept apart from product code (a future build can exclude them).                 |
 | `src/__tests__/helpers/` | Shared support code for tests. It is not a test itself and must not end in `.test.ts`. |
-| `scripts/` | Developer tools run by hand (the dictionary build). Never shipped to users. |
-| `data/raw/` | Downloaded input. Git-ignored, rebuildable. |
-| `data/generated/` | The dictionary file the engine reads. Git-ignored, rebuildable. |
+| `scripts/`               | Developer tools run by hand (the dictionary build). Never shipped to users.            |
+| `data/raw/`              | Downloaded input. Git-ignored, rebuildable.                                            |
+| `data/generated/`        | The dictionary file the engine reads. Git-ignored, rebuildable.                        |
 
 ---
 
@@ -61,23 +61,31 @@ A bad dictionary entry would put a wrong mark in every text containing that word
 `parseLine` is a **pure function**: it takes a string and returns a result or throws. No files, no network. That makes it trivial to test.
 
 ```ts
-const vowels = new Set(["а","е","ё","и","о","у","ы","э","ю","я"]);
+const vowels = new Set(["а", "е", "ё", "и", "о", "у", "ы", "э", "ю", "я"]);
 
 export function parseLine(line: string): { word: string; index: number } {
-    const parts = line.split("\t");
-    if (parts.length !== 2) throw new Error(`Malformed line: ${line}`);
+  const parts = line.split("\t");
+  if (parts.length !== 2) throw new Error(`Malformed line: ${line}`);
 
-    const [word, position] = parts;
-    if (!/^\d+$/.test(position)) throw new Error(`Invalid position "${position}" in line: ${line}`);
-    if (!/^[а-яё]+(?:-[а-яё]+)*$/u.test(word)) throw new Error(`Invalid word "${word}" in line: ${line}`);
+  const [word, position] = parts;
+  if (!/^\d+$/.test(position))
+    throw new Error(`Invalid position "${position}" in line: ${line}`);
+  if (!/^[а-яё]+(?:-[а-яё]+)*$/u.test(word))
+    throw new Error(`Invalid word "${word}" in line: ${line}`);
 
-    const datasetPosition = Number(position);
-    if (datasetPosition < 1 || datasetPosition > word.length) throw new Error(`Out of bounds position ${datasetPosition} in line: ${line}`);
+  const datasetPosition = Number(position);
+  if (datasetPosition < 1 || datasetPosition > word.length)
+    throw new Error(
+      `Out of bounds position ${datasetPosition} in line: ${line}`,
+    );
 
-    const index = datasetPosition - 1;
-    if (!vowels.has(word[index])) throw new Error(`Position ${datasetPosition} does not point to a vowel in line: ${line}`);
+  const index = datasetPosition - 1;
+  if (!vowels.has(word[index]))
+    throw new Error(
+      `Position ${datasetPosition} does not point to a vowel in line: ${line}`,
+    );
 
-    return { word, index };
+  return { word, index };
 }
 ```
 
@@ -111,7 +119,8 @@ async function* convertedLines() {
 
   for await (const line of lines) {
     const { word, index } = parseLine(line);
-    if (word <= previousWord) throw new Error(`Words are not in strictly increasing order at: ${line}`);
+    if (word <= previousWord)
+      throw new Error(`Words are not in strictly increasing order at: ${line}`);
     previousWord = word;
     yield `${word}\t${index}\n`;
   }
@@ -135,8 +144,8 @@ The engine needs `get(word)` to return the stress index or `undefined`.
 
 ```ts
 export interface StressDictionary {
-    get(word: string): number | undefined;
-    readonly size: number;
+  get(word: string): number | undefined;
+  readonly size: number;
 }
 ```
 
@@ -158,21 +167,21 @@ A hash table (a JavaScript `Map`) has O(1) lookups and is much faster per lookup
 
 ### 6.1 The costs
 
-| | `Map` (hash table) | Binary search on raw bytes |
-|---|---|---|
-| Startup | about 4.1 s | about 0.4 s to 2 s (varies by machine) |
-| Extra memory | about 240 MB | about 85 MB (the 72 MB file plus a 12 MB index) |
-| One lookup | 0.18 µs | 3.2 µs |
+|              | `Map` (hash table) | Binary search on raw bytes                      |
+| ------------ | ------------------ | ----------------------------------------------- |
+| Startup      | about 4.1 s        | about 0.4 s to 2 s (varies by machine)          |
+| Extra memory | about 240 MB       | about 85 MB (the 72 MB file plus a 12 MB index) |
+| One lookup   | 0.18 µs            | 3.2 µs                                          |
 
 A `Map` has to create 3 million strings and entries before the first lookup, and every process that starts pays that cost. Binary search works directly on the bytes.
 
 ### 6.2 Book scale
 
-| Workload | Binary search | `Map` | Binary + cache |
-|---|---|---|---|
-| 400,000 words (a very long book), realistic text | 2.1 s | 0.5 s | 0.9 s |
-| 400,000 words, worst case (no repeated words) | 2.8 s | 0.8 s | no gain |
-| 2,000,000 words (about five long books) | 10.9 s | 3.4 s | 2.5 s |
+| Workload                                         | Binary search | `Map` | Binary + cache |
+| ------------------------------------------------ | ------------- | ----- | -------------- |
+| 400,000 words (a very long book), realistic text | 2.1 s         | 0.5 s | 0.9 s          |
+| 400,000 words, worst case (no repeated words)    | 2.8 s         | 0.8 s | no gain        |
+| 2,000,000 words (about five long books)          | 10.9 s        | 3.4 s | 2.5 s          |
 
 Tokenizing alone costs about 80 ms for the 400,000-word book, so lookups are the dominant cost. What this means for the planned clients:
 
@@ -215,17 +224,21 @@ What it buys the project:
 4. **One place that wires things together.** `loadDictionary` is that place: it knows where the file is and how to read it. Applications call it at startup and pass the result into the engine.
 
 ```ts
-export async function loadDictionary(filePath: string = DEFAULT_PATH): Promise<StressDictionary> {
-    let bytes: Buffer;
-    try {
-        bytes = await readFile(filePath);
-    } catch (error) {
-        if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-            throw new Error(`Dictionary file not found: ${filePath}\nRun: pnpm --filter @udarenie/stress-engine build:dictionary`);
-        }
-        throw error;
+export async function loadDictionary(
+  filePath: string = DEFAULT_PATH,
+): Promise<StressDictionary> {
+  let bytes: Buffer;
+  try {
+    bytes = await readFile(filePath);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+      throw new Error(
+        `Dictionary file not found: ${filePath}\nRun: pnpm --filter @udarenie/stress-engine build:dictionary`,
+      );
     }
-    return createBinaryDictionary(bytes);
+    throw error;
+  }
+  return createBinaryDictionary(bytes);
 }
 ```
 
@@ -254,19 +267,29 @@ const WORD = /[А-Яа-яЁё\u0301]+(?:-[А-Яа-яЁё\u0301]+)*/;
 ### 8.2 `annotateWord`
 
 ```ts
-export function annotateWord(word: string, dictionary: StressDictionary): string {
+export function annotateWord(
+  word: string,
+  dictionary: StressDictionary,
+): string {
   const stressIndex = dictionary.get(word.toLowerCase());
 
   if (stressIndex !== undefined) {
     const letter = word[stressIndex];
     if (letter === undefined || !isVowel(letter)) {
-      throw new Error(`Invalid stress index ${stressIndex} for "${word}". The dictionary file may be corrupt or outdated; rebuild it with build:dictionary.`);
+      throw new Error(
+        `Invalid stress index ${stressIndex} for "${word}". The dictionary file may be corrupt or outdated; rebuild it with build:dictionary.`,
+      );
     }
-    return shouldMarkStress(word, stressIndex) ? applyStress(word, stressIndex) : word;
+    return shouldMarkStress(word, stressIndex)
+      ? applyStress(word, stressIndex)
+      : word;
   }
 
   if (word.includes("-")) {
-    return word.split("-").map((part) => annotateWord(part, dictionary)).join("-");
+    return word
+      .split("-")
+      .map((part) => annotateWord(part, dictionary))
+      .join("-");
   }
   return word;
 }
@@ -284,6 +307,7 @@ Two rules decide whether to show a mark. They are presentation choices, not fact
 1. **Never mark `ё`.** In almost every word it is the stressed vowel, so a mark is redundant (`пришё́л` looks wrong). The `е` spelling of the same word still gets a mark, which is useful because most printed books write `е` for `ё`.
 
    There are real exceptions to "`ё` is always stressed". In compound words `ё` can carry only a secondary stress («восьмидесятитрёхлетний»), in hyphenated compounds each part has its own stress but the dictionary stores one position («автомат-гранатомёт»), and in a few words such as «ёфицировать» the `ё` is not stressed at all. In all of these the dictionary's single position points at another vowel. The rule above only decides about `ё` itself: that other vowel **is** marked, so the reader sees an unmarked `ё` plus one mark, which is a correct picture. The data comes from Wiktionary and is not proofread, so a few of these entries may also simply be wrong.
+
 2. **Do not mark words with a single vowel** (`мир`, `он`, `дом`): there is only one place the stress can go. Hyphenated words are counted as a whole, so `кто-то` (two vowels) is marked.
 
 They live in a separate small module so they can change or become user settings (for example a learner who wants every mark) without touching the lookup logic.
@@ -306,7 +330,7 @@ Example results on the real dictionary:
 
 - **Test first.** Write the test, watch it fail, then write the code. A test that has never failed has not proved anything.
 - **Pure functions are easy to test.** `parseLine`, `shouldMarkStress`, `countVowels`, `tokenize` need no setup.
-- **Fixtures and helpers.** A *fixture* is sample data (the four-line dictionary text). A *helper* builds fixtures (`dictionaryFromEntries`). No test needs the 72 MB file.
+- **Fixtures and helpers.** A _fixture_ is sample data (the four-line dictionary text). A _helper_ builds fixtures (`dictionaryFromEntries`). No test needs the 72 MB file.
 - **Test the error paths too.** Bad dictionary entries (`{ молоко: 99 }`, `{ молоко: -1 }`, an index that lands on a consonant), a missing file, a malformed line. Wrap the call in an arrow function so the assertion can catch the error: `expect(() => fn()).toThrow()`.
 - **Test where the bug would show up.** A test on `annotateWord` never exercises the tokenizer; a stressed-word bug in the tokenizer needs a test on `tokenize` or `annotateText`.
 
@@ -316,7 +340,7 @@ Run them with `pnpm --filter @udarenie/stress-engine test`.
 
 ## 10. Licensing
 
-The dataset is **CC BY-SA 4.0**. In plain terms: if you *share* the data or something derived from it, you must credit the source, say what you changed, and share your version under the same license. (This is not legal advice.)
+The dataset is **CC BY-SA 4.0**. In plain terms: if you _share_ the data or something derived from it, you must credit the source, say what you changed, and share your version under the same license. (This is not legal advice.)
 
 The approach that keeps the project clean:
 
@@ -373,15 +397,15 @@ git check-ignore -v node_modules
 
 ## 13. Glossary
 
-| Term | Meaning here |
-|---|---|
-| **Combining acute (U+0301)** | The invisible character that draws the stress mark over the preceding letter. |
-| **Pure function** | Same input always gives the same output, and it touches no files or network. |
-| **Stream** | Processing data a piece at a time instead of loading it all into memory. |
-| **Generator (`yield`)** | A function that hands out values one at a time. |
-| **Checksum (SHA-256)** | A fingerprint of a file's exact bytes. |
-| **Binary search** | Finding an item in sorted data by repeatedly discarding half. |
-| **Dependency injection** | Passing the things a function needs in as parameters. |
-| **Fixture / helper** | Sample data for tests / code that builds that data. |
-| **Boundary check** | Validating data once, where it enters your logic, then trusting it inside. |
+| Term                            | Meaning here                                                                     |
+| ------------------------------- | -------------------------------------------------------------------------------- |
+| **Combining acute (U+0301)**    | The invisible character that draws the stress mark over the preceding letter.    |
+| **Pure function**               | Same input always gives the same output, and it touches no files or network.     |
+| **Stream**                      | Processing data a piece at a time instead of loading it all into memory.         |
+| **Generator (`yield`)**         | A function that hands out values one at a time.                                  |
+| **Checksum (SHA-256)**          | A fingerprint of a file's exact bytes.                                           |
+| **Binary search**               | Finding an item in sorted data by repeatedly discarding half.                    |
+| **Dependency injection**        | Passing the things a function needs in as parameters.                            |
+| **Fixture / helper**            | Sample data for tests / code that builds that data.                              |
+| **Boundary check**              | Validating data once, where it enters your logic, then trusting it inside.       |
 | **Promise / `async` / `await`** | A "ticket" for a result that will arrive later, and the keywords to wait for it. |

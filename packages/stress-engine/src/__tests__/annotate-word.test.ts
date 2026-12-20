@@ -19,7 +19,9 @@ describe("annotateWord: hyphens", () => {
   });
 
   it("falls back to annotating each part", () => {
-    expect(annotateWord("русский-язык", dictionary)).toBe("ру\u0301сский-язы\u0301к");
+    expect(annotateWord("русский-язык", dictionary)).toBe(
+      "ру\u0301сский-язы\u0301к",
+    );
   });
 
   it("leaves a lone hyphen alone", () => {
@@ -37,9 +39,7 @@ describe("annotateWord: stress rules", () => {
       молоко: 99,
     });
 
-    expect(() =>
-      annotateWord("молоко", bad)
-    ).toThrow();
+    expect(() => annotateWord("молоко", bad)).toThrow();
   });
 
   it("throws when the index points to a consonant", () => {
@@ -47,9 +47,7 @@ describe("annotateWord: stress rules", () => {
       молоко: 4,
     });
 
-    expect(() =>
-      annotateWord("молоко", bad)
-    ).toThrow();
+    expect(() => annotateWord("молоко", bad)).toThrow();
   });
 
   it("throws when the index is negative", () => {
@@ -57,9 +55,7 @@ describe("annotateWord: stress rules", () => {
       молоко: -1,
     });
 
-    expect(() =>
-      annotateWord("молоко", bad)
-    ).toThrow();
+    expect(() => annotateWord("молоко", bad)).toThrow();
   });
 });
 
@@ -67,67 +63,45 @@ describe("annotateWord: unknown word reporting", () => {
   function reportedFor(word: string): string[] {
     const reported: string[] = [];
 
-    annotateWord(
-      word,
-      dictionary,
-      (w) => reported.push(w),
-    );
+    annotateWord(word, dictionary, (w) => reported.push(w));
 
     return reported;
   }
 
   it("reports an unknown word with 2 or more vowels", () => {
-    expect(
-      reportedFor("тестирование"),
-    ).toEqual(["тестирование"]);
+    expect(reportedFor("тестирование")).toEqual(["тестирование"]);
   });
 
   it("reports an unknown uppercase word with 2 or more vowels", () => {
-    expect(
-      reportedFor("Тестирование"),
-    ).toEqual(["тестирование"]);
+    expect(reportedFor("Тестирование")).toEqual(["тестирование"]);
   });
 
   it("does not report a known word", () => {
-    expect(
-      reportedFor("молоко"),
-    ).toEqual([]);
+    expect(reportedFor("молоко")).toEqual([]);
   });
 
   it("does not report a found word that the stress policy does not mark", () => {
-    expect(
-      reportedFor("пришёл"),
-    ).toEqual([]);
+    expect(reportedFor("пришёл")).toEqual([]);
   });
 
   it("does not report an unknown one-vowel word", () => {
-    expect(
-      reportedFor("дом"),
-    ).toEqual([]);
+    expect(reportedFor("дом")).toEqual([]);
   });
 
   it("does not report a word that already contains a stress mark", () => {
-    expect(
-      reportedFor("тести́рование"),
-    ).toEqual([]);
+    expect(reportedFor("тести́рование")).toEqual([]);
   });
 
   it("does not report a hyphenated word when all parts are known", () => {
-    expect(
-      reportedFor("русский-язык"),
-    ).toEqual([]);
+    expect(reportedFor("русский-язык")).toEqual([]);
   });
 
   it("reports the unknown part of a hyphenated word", () => {
-    expect(
-      reportedFor("русский-тестирование"),
-    ).toEqual(["тестирование"]);
+    expect(reportedFor("русский-тестирование")).toEqual(["тестирование"]);
   });
 
   it("reports both unknown parts of a hyphenated word in order", () => {
-    expect(
-      reportedFor("тестирование-образование"),
-    ).toEqual([
+    expect(reportedFor("тестирование-образование")).toEqual([
       "тестирование",
       "образование",
     ]);

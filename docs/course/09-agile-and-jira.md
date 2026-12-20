@@ -2,7 +2,7 @@
 
 ## Why this matters
 
-Writing code is only part of building software. Deciding *what* to build, in *what order*, and knowing *when it is done* is the other part. Agile ways of working, and tools like Jira, are how most software teams answer those questions. Even a solo project benefits: a visible list of work replaces a head full of tasks.
+Writing code is only part of building software. Deciding _what_ to build, in _what order_, and knowing _when it is done_ is the other part. Agile ways of working, and tools like Jira, are how most software teams answer those questions. Even a solo project benefits: a visible list of work replaces a head full of tasks.
 
 ## 1. The idea behind Agile
 
@@ -16,30 +16,30 @@ This fits learning too: each small step teaches you something that improves the 
 
 ## 2. Scrum and Kanban
 
-| | Scrum | Kanban |
-|---|---|---|
-| Rhythm | Fixed-length **sprints** (1 to 2 weeks) | Continuous flow, no sprints |
-| Commitment | A chosen set of work per sprint | Work is pulled one item at a time |
-| Control | Sprint scope | A **work-in-progress (WIP) limit** on each column |
-| Good for | Seeing your real pace, regular goals and reviews | Steady streams of small tasks |
+|            | Scrum                                            | Kanban                                            |
+| ---------- | ------------------------------------------------ | ------------------------------------------------- |
+| Rhythm     | Fixed-length **sprints** (1 to 2 weeks)          | Continuous flow, no sprints                       |
+| Commitment | A chosen set of work per sprint                  | Work is pulled one item at a time                 |
+| Control    | Sprint scope                                     | A **work-in-progress (WIP) limit** on each column |
+| Good for   | Seeing your real pace, regular goals and reviews | Steady streams of small tasks                     |
 
 Both use a **board**. A sprint is not a deadline to be defeated. It is a short experiment that tells you how much you can actually finish.
 
 ## 3. The vocabulary
 
-| Term | Meaning |
-|---|---|
-| **Issue** | One item of work in Jira (a "ticket") |
-| **Epic** | A large goal made of many issues |
-| **Story** | A piece of work that delivers something useful to a person |
-| **Task** | Necessary work that is not a user-facing feature |
-| **Bug** | Something that is broken |
-| **Backlog** | The ordered list of all work not yet started. The top is the most important and best understood |
-| **Sprint** | A fixed short period with a chosen set of issues |
-| **Sprint goal** | One sentence saying what the sprint should achieve |
-| **Board** | Columns showing each issue's state (To Do, In Progress, Done) |
-| **Story points** | A rough relative size (1, 2, 3, 5, 8). Optional when working alone |
-| **Velocity** | How much work you finish per sprint, which is what you learn from sprints |
+| Term             | Meaning                                                                                         |
+| ---------------- | ----------------------------------------------------------------------------------------------- |
+| **Issue**        | One item of work in Jira (a "ticket")                                                           |
+| **Epic**         | A large goal made of many issues                                                                |
+| **Story**        | A piece of work that delivers something useful to a person                                      |
+| **Task**         | Necessary work that is not a user-facing feature                                                |
+| **Bug**          | Something that is broken                                                                        |
+| **Backlog**      | The ordered list of all work not yet started. The top is the most important and best understood |
+| **Sprint**       | A fixed short period with a chosen set of issues                                                |
+| **Sprint goal**  | One sentence saying what the sprint should achieve                                              |
+| **Board**        | Columns showing each issue's state (To Do, In Progress, Done)                                   |
+| **Story points** | A rough relative size (1, 2, 3, 5, 8). Optional when working alone                              |
+| **Velocity**     | How much work you finish per sprint, which is what you learn from sprints                       |
 
 ## 4. Writing a good story
 
@@ -50,7 +50,7 @@ A common shape:
 Then add **acceptance criteria**: the specific, checkable conditions that must be true for the story to count as done.
 
 > **POST /stress.** As a client developer, I send Russian text and receive it with stress marks, so I can show it to readers.
-> *Acceptance criteria:* valid input returns 200 and the annotated text; a body without `text` returns 400; text over the limit returns 413; automated tests cover all three.
+> _Acceptance criteria:_ valid input returns 200 and the annotated text; a body without `text` returns 400; text over the limit returns 413; automated tests cover all three.
 
 A useful checklist for a good story is **INVEST**: Independent, Negotiable, Valuable, Estimable, Small, Testable. The two that matter most in practice are **Small** (if you cannot finish it in a few days, split it) and **Testable** (if you cannot tell whether it is done, rewrite it).
 
@@ -58,7 +58,7 @@ Splitting example: "Build the API" is an epic. "A health endpoint", "the stress 
 
 ## 5. Acceptance criteria vs definition of done
 
-- **Acceptance criteria** belong to **one** story: what makes *this* feature right.
+- **Acceptance criteria** belong to **one** story: what makes _this_ feature right.
 - The **definition of done** is one checklist for **every** story: the quality bar. For example: code works, tests pass (written first when possible), `git status` was read and the commit is clean, documentation updated if needed.
 
 A story is Done only when its acceptance criteria hold **and** the definition of done is met.

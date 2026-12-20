@@ -24,38 +24,41 @@ const opf = `<?xml version="1.0"?>
 </package>`;
 
 describe("findChapterPaths", () => {
-    it("returns chapter paths in spine order, skipping non-XHTML items", () => {
-        const result = findChapterPaths(opf, "OEBPS/metadata.opf");
+  it("returns chapter paths in spine order, skipping non-XHTML items", () => {
+    const result = findChapterPaths(opf, "OEBPS/metadata.opf");
 
-        expect(result).toEqual(["OEBPS/title.html", "OEBPS/copyright.html", "OEBPS/part1.html", "OEBPS/part1_chapter1.html", "OEBPS/my chapter.html"])
-    })
+    expect(result).toEqual([
+      "OEBPS/title.html",
+      "OEBPS/copyright.html",
+      "OEBPS/part1.html",
+      "OEBPS/part1_chapter1.html",
+      "OEBPS/my chapter.html",
+    ]);
+  });
 
-    it("resolves chapter paths relative to the OPF at the ZIP root", () => {
-        const result = findChapterPaths(opf, "content.opf");
+  it("resolves chapter paths relative to the OPF at the ZIP root", () => {
+    const result = findChapterPaths(opf, "content.opf");
 
-        expect(result).toEqual(["title.html", "copyright.html", "part1.html", "part1_chapter1.html", "my chapter.html"])
-    })
+    expect(result).toEqual([
+      "title.html",
+      "copyright.html",
+      "part1.html",
+      "part1_chapter1.html",
+      "my chapter.html",
+    ]);
+  });
 
-    it("throws when the spine references an id that is not present in the manifest", () => {
-        const brokenOpf = opf.replace(
-            'idref="part1_i"',
-            'idref="ghost"',
-        );
+  it("throws when the spine references an id that is not present in the manifest", () => {
+    const brokenOpf = opf.replace('idref="part1_i"', 'idref="ghost"');
 
-        expect(() =>
-            findChapterPaths(
-                brokenOpf,
-                "OEBPS/metadata.opf",
-            ),
-        ).toThrow("ghost");
-    });
+    expect(() => findChapterPaths(brokenOpf, "OEBPS/metadata.opf")).toThrow(
+      "ghost",
+    );
+  });
 
-    it("throws when the OPF has no spine", () => {
-        expect(() =>
-            findChapterPaths(
-                "<package><manifest/></package>",
-                "OEBPS/metadata.opf",
-            ),
-        ).toThrow("spine");
-    });
+  it("throws when the OPF has no spine", () => {
+    expect(() =>
+      findChapterPaths("<package><manifest/></package>", "OEBPS/metadata.opf"),
+    ).toThrow("spine");
+  });
 });

@@ -4,7 +4,7 @@ import { loadDictionary } from "../dictionary/load-dictionary";
 describe("loadDictionary", () => {
   it("explains how to fix a missing dictionary file", async () => {
     await expect(loadDictionary("no/such/file.tsv")).rejects.toThrow(
-      "Dictionary file not found"
+      "Dictionary file not found",
     );
   });
 });

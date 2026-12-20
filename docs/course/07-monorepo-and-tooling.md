@@ -33,20 +33,20 @@ A **package** is any folder with a `package.json` that has a `name`. Once it doe
   "type": "module",
   "exports": { ".": "./src/index.ts" },
   "scripts": { "test": "vitest run" },
-  "dependencies": { },
-  "devDependencies": { }
+  "dependencies": {},
+  "devDependencies": {}
 }
 ```
 
-| Field | Meaning |
-|---|---|
-| `name` | How other packages refer to it. A scope like `@udarenie/` groups your packages. |
-| `private: true` | Prevents accidental publishing to the public npm registry |
-| `type: "module"` | Use `import`/`export` syntax |
-| `exports` | What `import ... from "<name>"` loads. `"."` is the package itself |
-| `scripts` | Named commands run with `pnpm run <name>` |
-| `dependencies` | What the code needs **to run** |
-| `devDependencies` | Tools used only while developing (test runner, type definitions) |
+| Field             | Meaning                                                                         |
+| ----------------- | ------------------------------------------------------------------------------- |
+| `name`            | How other packages refer to it. A scope like `@udarenie/` groups your packages. |
+| `private: true`   | Prevents accidental publishing to the public npm registry                       |
+| `type: "module"`  | Use `import`/`export` syntax                                                    |
+| `exports`         | What `import ... from "<name>"` loads. `"."` is the package itself              |
+| `scripts`         | Named commands run with `pnpm run <name>`                                       |
+| `dependencies`    | What the code needs **to run**                                                  |
+| `devDependencies` | Tools used only while developing (test runner, type definitions)                |
 
 **A package declares what it uses.** If the API imports Express, Express goes into the API's `package.json`, not the root. Tools used by the whole repo (the task runner, a formatter) go in the root.
 
@@ -62,15 +62,15 @@ A **package** is any folder with a `package.json` that has a `name`. Once it doe
 
 `pnpm install` always installs the **whole workspace**, wherever you run it inside the repo. The habit we use: **work from the root and target packages with `--filter`**. One terminal location, and every command can be copied from anywhere.
 
-| Goal | Command (from the root) |
-|---|---|
-| Install or refresh everything | `pnpm install` |
-| Add a dependency to one package | `pnpm add <pkg> --filter <package-name>` (`-D` for a dev dependency) |
-| Add a workspace package as a dependency | `pnpm add "@scope/name@workspace:*" --filter <package-name>` |
-| Add a tool to the root | `pnpm add -D -w <tool>` |
-| Run one package's script | `pnpm --filter <package-name> <script>` |
-| Run one-off tool in a package | `pnpm --filter <package-name> exec <tool> <args>` |
-| Run a task in every package | `pnpm turbo <task>` |
+| Goal                                    | Command (from the root)                                              |
+| --------------------------------------- | -------------------------------------------------------------------- |
+| Install or refresh everything           | `pnpm install`                                                       |
+| Add a dependency to one package         | `pnpm add <pkg> --filter <package-name>` (`-D` for a dev dependency) |
+| Add a workspace package as a dependency | `pnpm add "@scope/name@workspace:*" --filter <package-name>`         |
+| Add a tool to the root                  | `pnpm add -D -w <tool>`                                              |
+| Run one package's script                | `pnpm --filter <package-name> <script>`                              |
+| Run one-off tool in a package           | `pnpm --filter <package-name> exec <tool> <args>`                    |
+| Run a task in every package             | `pnpm turbo <task>`                                                  |
 
 Inside a package folder, `pnpm add <pkg>` does the same as the `--filter` form. Both are correct; stay consistent.
 
@@ -94,10 +94,10 @@ Tools you will see: **tsx** runs TypeScript files directly (handy for scripts an
 
 TypeScript must decide how to find the file behind `import ... from "./vowels"`. The `module` and `moduleResolution` settings choose the rules:
 
-| Setting | Rules | Imports of your own files |
-|---|---|---|
-| `"NodeNext"` | Mirrors how Node.js itself loads ES modules | Need an **explicit extension**: `./vowels.js`, even though the source file is `vowels.ts`. Without it the editor reports error TS2835 |
-| `"ESNext"` with `"Bundler"` | Mirrors how bundlers and runners such as tsx, Vitest, Vite and Next.js behave | Extensionless imports are fine: `./vowels` |
+| Setting                     | Rules                                                                         | Imports of your own files                                                                                                             |
+| --------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `"NodeNext"`                | Mirrors how Node.js itself loads ES modules                                   | Need an **explicit extension**: `./vowels.js`, even though the source file is `vowels.ts`. Without it the editor reports error TS2835 |
+| `"ESNext"` with `"Bundler"` | Mirrors how bundlers and runners such as tsx, Vitest, Vite and Next.js behave | Extensionless imports are fine: `./vowels`                                                                                            |
 
 Choose by **how the code will really run**:
 
@@ -110,32 +110,32 @@ A shared base config affects every package that extends it, so a change there sh
 
 ## 7. Folder conventions
 
-| Folder | Purpose |
-|---|---|
-| `src/` | Code that ships |
-| `src/__tests__/` | Tests, kept apart from product code (a build can exclude them) |
-| `src/__tests__/helpers/` | Shared support code for tests, not tests themselves |
-| `scripts/` | Developer tools run by hand; never shipped |
-| `data/` | Input and generated data. Large or rebuildable data is git-ignored |
-| `docs/` | Documentation for people |
+| Folder                   | Purpose                                                            |
+| ------------------------ | ------------------------------------------------------------------ |
+| `src/`                   | Code that ships                                                    |
+| `src/__tests__/`         | Tests, kept apart from product code (a build can exclude them)     |
+| `src/__tests__/helpers/` | Shared support code for tests, not tests themselves                |
+| `scripts/`               | Developer tools run by hand; never shipped                         |
+| `data/`                  | Input and generated data. Large or rebuildable data is git-ignored |
+| `docs/`                  | Documentation for people                                           |
 
 ### Where does a new file or piece of code go?
 
 Defaults to apply when nobody tells you:
 
-| What | Where |
-|---|---|
-| A test | In the package's `__tests__` folder, named after what it tests (`annotate-word.ts` has `annotate-word.test.ts`). A feature that spans several files can get its own descriptive name |
-| A test helper or fake used by **one** test file | At the top of that file, above the `describe` |
-| A test helper or fake used by **two or more** test files | `__tests__/helpers/` |
+| What                                                                                     | Where                                                                                                                                                                                   |
+| ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A test                                                                                   | In the package's `__tests__` folder, named after what it tests (`annotate-word.ts` has `annotate-word.test.ts`). A feature that spans several files can get its own descriptive name    |
+| A test helper or fake used by **one** test file                                          | At the top of that file, above the `describe`                                                                                                                                           |
+| A test helper or fake used by **two or more** test files                                 | `__tests__/helpers/`                                                                                                                                                                    |
 | Code that **runs** in a test (creating the app, sending a request, calling the function) | Inside the `it` (or `beforeEach`), never at the top level of the file. Top-level state is shared and leaks between tests. Only read-only fixtures (a test dictionary) belong at the top |
-| A type or interface | Next to the code that **owns** it. An interface for an injected collaborator lives with the code that **uses** it (the API's store interface lives in the API) |
-| A type shared by two packages (an API contract) | `shared-types`, and only once it is really shared |
-| A function shared by two packages | `shared-utils`, and only once it is really shared |
-| A developer tool run by hand | `scripts/` |
-| Documentation | `docs/` |
-| Generated or downloaded data | `data/`, git-ignored |
-| A new source file | In the folder of its **concept**, in the package that owns the concern. Ask: who uses it, and what changes together with it? |
+| A type or interface                                                                      | Next to the code that **owns** it. An interface for an injected collaborator lives with the code that **uses** it (the API's store interface lives in the API)                          |
+| A type shared by two packages (an API contract)                                          | `shared-types`, and only once it is really shared                                                                                                                                       |
+| A function shared by two packages                                                        | `shared-utils`, and only once it is really shared                                                                                                                                       |
+| A developer tool run by hand                                                             | `scripts/`                                                                                                                                                                              |
+| Documentation                                                                            | `docs/`                                                                                                                                                                                 |
+| Generated or downloaded data                                                             | `data/`, git-ignored                                                                                                                                                                    |
+| A new source file                                                                        | In the folder of its **concept**, in the package that owns the concern. Ask: who uses it, and what changes together with it?                                                            |
 
 Habits: **start local and promote when reused** (moving things is cheap with the editor's refactoring tools, while guessing a shared home too early creates clutter). Other packages import only from a package's entry file; inside a package, use relative paths. File names are kebab-case and match the main thing they export. If you are not sure, put it where it is used, say so in your question ("I'd put it in X, is that right?"), and move it later if needed.
 
@@ -151,11 +151,11 @@ Habits: **start local and promote when reused** (moving things is cheap with the
 
 ### Reading `git status`, and knowing what is pushed
 
-| Section in the output | Meaning |
-|---|---|
-| **Changes to be committed** | Staged with `git add`; the next commit will include them |
-| **Changes not staged for commit** | Tracked files you modified but have not staged |
-| **Untracked files** | New files git does not know yet |
+| Section in the output                          | Meaning                                                                                                |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| **Changes to be committed**                    | Staged with `git add`; the next commit will include them                                               |
+| **Changes not staged for commit**              | Tracked files you modified but have not staged                                                         |
+| **Untracked files**                            | New files git does not know yet                                                                        |
 | "Your branch is up to date with 'origin/main'" | You have no commits that the remote lacks, **as far as git last checked** (run `git fetch` to refresh) |
 
 Useful commands:
@@ -179,7 +179,7 @@ git restore --staged <file>  # unstage a file without losing changes
 
 ## 10. Reading tool errors
 
-Errors have a shape: **what failed**, **where**, and often **why**. Read the first line and the first location that points into *your* code. Common ones here: `ERR_PNPM_...` (pnpm tells you what is missing), "Cannot find module" (a package is not installed or linked, or a path is wrong), "No projects matched the filters" (the `--filter` name does not match any package `name`), `EADDRINUSE` (a port is already in use).
+Errors have a shape: **what failed**, **where**, and often **why**. Read the first line and the first location that points into _your_ code. Common ones here: `ERR_PNPM_...` (pnpm tells you what is missing), "Cannot find module" (a package is not installed or linked, or a path is wrong), "No projects matched the filters" (the `--filter` name does not match any package `name`), `EADDRINUSE` (a port is already in use).
 
 ## Common mistakes
 

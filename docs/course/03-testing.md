@@ -12,42 +12,45 @@ A test has three parts, often called **Arrange, Act, Assert**:
 import { describe, it, expect } from "vitest";
 import { add } from "./add";
 
-describe("add", () => {                       // groups tests about one thing
-  it("adds two numbers", () => {              // one behavior, named as a sentence
-    const a = 2, b = 3;                       // Arrange: set up
-    const result = add(a, b);                 // Act: call the thing
-    expect(result).toBe(5);                   // Assert: check the outcome
+describe("add", () => {
+  // groups tests about one thing
+  it("adds two numbers", () => {
+    // one behavior, named as a sentence
+    const a = 2,
+      b = 3; // Arrange: set up
+    const result = add(a, b); // Act: call the thing
+    expect(result).toBe(5); // Assert: check the outcome
   });
 });
 ```
 
 Common assertions:
 
-| Assertion | Use |
-|---|---|
-| `expect(x).toBe(y)` | primitives (strict equality) |
-| `expect(obj).toEqual(other)` | objects and arrays (compares contents) |
-| `expect(fn).toThrow()` / `.toThrow("text")` | a function throws |
-| `await expect(promise).rejects.toThrow("text")` | an async function fails |
-| `expect(x).toBeUndefined()` | nothing was found |
+| Assertion                                       | Use                                    |
+| ----------------------------------------------- | -------------------------------------- |
+| `expect(x).toBe(y)`                             | primitives (strict equality)           |
+| `expect(obj).toEqual(other)`                    | objects and arrays (compares contents) |
+| `expect(fn).toThrow()` / `.toThrow("text")`     | a function throws                      |
+| `await expect(promise).rejects.toThrow("text")` | an async function fails                |
+| `expect(x).toBeUndefined()`                     | nothing was found                      |
 
 To test that something throws, **wrap the call in a function** so the assertion can catch the error: `expect(() => parse("x")).toThrow()`. If you write `expect(parse("x")).toThrow()`, the error is thrown before `expect` can catch it.
 
 ## 2. Kinds of tests
 
-| Kind | What it checks | Speed | Example |
-|---|---|---|---|
-| **Unit test** | One small piece (usually a function) in isolation | milliseconds | a parser given one line, a rule given a word |
-| **Integration test** | Several pieces working together, often with something real (a file, a database, HTTP) | slower | the API with the real dictionary file loaded |
-| **Smoke test** | A quick check that the system starts and the main path works. It is shallow on purpose. | seconds | a script that imports the packages and prints one result |
-| **End-to-end (E2E) test** | The whole system as a user sees it | slowest | a browser opens the web app, pastes text, sees the result |
-| **Regression test** | A test added *after a bug* so it never returns | fast | the case that once crashed |
+| Kind                      | What it checks                                                                          | Speed        | Example                                                   |
+| ------------------------- | --------------------------------------------------------------------------------------- | ------------ | --------------------------------------------------------- |
+| **Unit test**             | One small piece (usually a function) in isolation                                       | milliseconds | a parser given one line, a rule given a word              |
+| **Integration test**      | Several pieces working together, often with something real (a file, a database, HTTP)   | slower       | the API with the real dictionary file loaded              |
+| **Smoke test**            | A quick check that the system starts and the main path works. It is shallow on purpose. | seconds      | a script that imports the packages and prints one result  |
+| **End-to-end (E2E) test** | The whole system as a user sees it                                                      | slowest      | a browser opens the web app, pastes text, sees the result |
+| **Regression test**       | A test added _after a bug_ so it never returns                                          | fast         | the case that once crashed                                |
 
 The name "smoke test" comes from hardware: switch it on and see if smoke comes out.
 
-**The testing pyramid:** many unit tests at the bottom (cheap, precise), fewer integration tests in the middle, very few end-to-end tests at the top (expensive, fragile). When a unit test fails you know *where* the bug is. When an E2E test fails you only know *something* is wrong.
+**The testing pyramid:** many unit tests at the bottom (cheap, precise), fewer integration tests in the middle, very few end-to-end tests at the top (expensive, fragile). When a unit test fails you know _where_ the bug is. When an E2E test fails you only know _something_ is wrong.
 
-**A distinction worth knowing:** a test that sends a request into an Express app using `supertest`, with a fake dictionary, exercises the HTTP layer (routes, status codes, JSON) but not the real data. Teams call that a *route test* or a *light integration test*. A fuller integration test would also load the real dictionary file. Such a test needs a generated file to exist, so it is usually kept separate from the fast unit tests (or skipped when the file is missing).
+**A distinction worth knowing:** a test that sends a request into an Express app using `supertest`, with a fake dictionary, exercises the HTTP layer (routes, status codes, JSON) but not the real data. Teams call that a _route test_ or a _light integration test_. A fuller integration test would also load the real dictionary file. Such a test needs a generated file to exist, so it is usually kept separate from the fast unit tests (or skipped when the file is missing).
 
 ## 3. Test-driven development (TDD)
 
@@ -57,7 +60,7 @@ The cycle, repeated in tiny steps:
 2. **Green:** write the smallest code that makes it pass.
 3. **Refactor:** tidy up, keeping the tests green.
 
-Why watch it fail first? A test that has never failed has not proved that it can detect anything. TDD also forces you to think about the *interface* before the details.
+Why watch it fail first? A test that has never failed has not proved that it can detect anything. TDD also forces you to think about the _interface_ before the details.
 
 ## 4. What to test
 
@@ -76,7 +79,7 @@ A good test is **deterministic** (same result every run), **independent** (does 
 When a piece needs a collaborator (a database, a dictionary, a web service), tests use a stand-in:
 
 - **Stub:** returns canned answers. `{ size: 2, get: () => undefined }` stands in for a dictionary.
-- **Fake:** a simplified but *working* implementation, such as an in-memory store.
+- **Fake:** a simplified but _working_ implementation, such as an in-memory store.
 - **Mock / spy:** records how it was called, so the test can check the calls (Vitest provides `vi.fn()`).
 
 This is only possible because the code **receives** its collaborators as parameters (see chapter 05).
@@ -105,7 +108,7 @@ it.each([
 
 - `it.only(...)` runs only that test and `it.skip(...)` skips it. Both are handy while working, and both must never be committed by accident.
 - `beforeEach(() => { ... })` runs setup before every test in a group.
-- Reading a failure: the output shows the test name, `Expected` and `Received`, and the file and line. A file listed under **Failed Suites** with `0 tests` crashed while *loading* (often an error in setup code at the top of the file), so none of its tests ran.
+- Reading a failure: the output shows the test name, `Expected` and `Received`, and the file and line. A file listed under **Failed Suites** with `0 tests` crashed while _loading_ (often an error in setup code at the top of the file), so none of its tests ran.
 
 ## 7. Testing an HTTP API with supertest
 
@@ -138,7 +141,7 @@ A smoke test is the shortest possible check that "the pieces connect": a script 
 ## Practice
 
 1. List the boundary values you would test for a function that accepts a percentage from 0 to 100.
-2. A test file shows `(0 tests)` under *Failed Suites*. What does that usually mean?
+2. A test file shows `(0 tests)` under _Failed Suites_. What does that usually mean?
 3. What is the difference between a stub and a fake?
 4. Why is an end-to-end test a poor first line of defense?
 5. You fixed a bug where `""` crashed a function. What test do you add, and what is it called?

@@ -9,8 +9,7 @@ const chapter = `<?xml version="1.0" encoding="UTF-8"?>
 <p><img src="a.jpg" alt="Обложка"/>Текст</p>
 </body></html>`;
 
-const chapterWithStyleAndScript =
-    `<?xml version="1.0" encoding="UTF-8"?>
+const chapterWithStyleAndScript = `<?xml version="1.0" encoding="UTF-8"?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 <body>
 <style>p{}</style>
@@ -19,89 +18,61 @@ const chapterWithStyleAndScript =
 </body>
 </html>`;
 
-
 function normalize(xhtml: string): string {
-    const doc = new DOMParser().parseFromString(xhtml, "application/xhtml+xml");
-    return new XMLSerializer().serializeToString(doc);
+  const doc = new DOMParser().parseFromString(xhtml, "application/xhtml+xml");
+  return new XMLSerializer().serializeToString(doc);
 }
 
 describe("annotateChapter", () => {
+  it("returns its input", () => {
+    expect(annotateChapter(chapter, (text) => text)).toBe(normalize(chapter));
+  });
 
-    it("returns its input", () => {
-        expect(annotateChapter(chapter, (text) => text)).toBe(normalize(chapter))
+  it("visits only annotatable text nodes", () => {
+    const received: string[] = [];
+
+    annotateChapter(chapter, (text) => {
+      received.push(text);
+      return text;
     });
 
-    it("visits only annotatable text nodes", () => {
-        const received: string[] = [];
+    expect(received).toEqual(["Привет ", "мир", "\u00a0!", "Текст"]);
+  });
 
-        annotateChapter(chapter, (text) => {
-            received.push(text);
-            return text;
-        });
+  it("annotates only text nodes", () => {
+    const result = annotateChapter(chapter, (text) => `[${text}]`);
 
-        expect(received).toEqual([
-            "Привет ",
-            "мир",
-            "\u00a0!",
-            "Текст",
-        ]);
-    });
+    expect(result).toContain("<p>[Привет ]<em>[мир]</em>[ !]</p>");
 
-    it("annotates only text nodes", () => {
-        const result = annotateChapter(chapter, (text) => `[${text}]`);
+    expect(result).toContain('<img src="a.jpg" alt="Обложка"/>[Текст]');
+  });
 
-        expect(result).toContain(
-            "<p>[Привет ]<em>[мир]</em>[ !]</p>",
-        );
+  it("does not annotate head or style content", () => {
+    const result = annotateChapter(chapter, (text) => `[${text}]`);
 
-        expect(result).toContain(
-            '<img src="a.jpg" alt="Обложка"/>[Текст]',
-        );
-    });
+    expect(result).toContain("<title>Часть</title>");
 
-    it("does not annotate head or style content", () => {
-        const result = annotateChapter(
-            chapter,
-            (text) => `[${text}]`,
-        );
+    expect(result).toContain("<style>p{}</style>");
+  });
 
-        expect(result).toContain(
-            "<title>Часть</title>",
-        );
+  it("preserves the XML declaration and DOCTYPE", () => {
+    const result = annotateChapter(chapter, (text) => text);
 
-        expect(result).toContain(
-            "<style>p{}</style>",
-        );
-    });
+    expect(result).toMatch(/^<\?xml/);
 
-    it("preserves the XML declaration and DOCTYPE", () => {
-        const result = annotateChapter(
-            chapter,
-            (text) => text,
-        );
+    expect(result).toContain("<!DOCTYPE");
+  });
 
-        expect(result).toMatch(/^<\?xml/);
+  it("does not annotate comments", () => {
+    const chapterWithComment = `${chapter}<!-- Привет -->`;
 
-        expect(result).toContain("<!DOCTYPE");
-    });
+    const result = annotateChapter(chapterWithComment, (text) => `[${text}]`);
 
-    it("does not annotate comments", () => {
-        const chapterWithComment =
-            `${chapter}<!-- Привет -->`;
+    expect(result).toContain("<!-- Привет -->");
+  });
 
-        const result = annotateChapter(
-            chapterWithComment,
-            (text) => `[${text}]`,
-        );
-
-        expect(result).toContain(
-            "<!-- Привет -->",
-        );
-    });
-
-    it("does not annotate script content", () => {
-        const chapterWithScript =
-            `<?xml version="1.0" encoding="UTF-8"?>
+  it("does not annotate script content", () => {
+    const chapterWithScript = `<?xml version="1.0" encoding="UTF-8"?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 <body>
 <script>const message = "Привет";</script>
@@ -109,36 +80,23 @@ describe("annotateChapter", () => {
 </body>
 </html>`;
 
-        const result = annotateChapter(
-            chapterWithScript,
-            (text) => `[${text}]`,
-        );
+    const result = annotateChapter(chapterWithScript, (text) => `[${text}]`);
 
-        expect(result).toContain(
-            '<script>const message = "Привет";</script>',
-        );
+    expect(result).toContain('<script>const message = "Привет";</script>');
 
-        expect(result).toContain(
-            "<p>[Текст]</p>",
-        );
-    });
+    expect(result).toContain("<p>[Текст]</p>");
+  });
 
-    it("does not annotate style or script content in the body", () => {
-        const result = annotateChapter(
-            chapterWithStyleAndScript,
-            (text) => `[${text}]`,
-        );
+  it("does not annotate style or script content in the body", () => {
+    const result = annotateChapter(
+      chapterWithStyleAndScript,
+      (text) => `[${text}]`,
+    );
 
-        expect(result).toContain(
-            "<style>p{}</style>",
-        );
+    expect(result).toContain("<style>p{}</style>");
 
-        expect(result).toContain(
-            '<script>var a = "Привет";</script>',
-        );
+    expect(result).toContain('<script>var a = "Привет";</script>');
 
-        expect(result).toContain(
-            "<p>[Текст]</p>",
-        );
-    });
+    expect(result).toContain("<p>[Текст]</p>");
+  });
 });

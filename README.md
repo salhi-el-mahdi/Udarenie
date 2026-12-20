@@ -72,7 +72,7 @@ curl -X POST http://localhost:4000/stress \
 Expected answer:
 
 ```json
-{"annotatedText":"Я люблю́ ру́сский язы́к."}
+{ "annotatedText": "Я люблю́ ру́сский язы́к." }
 ```
 
 Health check: `curl http://localhost:4000/health`

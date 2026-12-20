@@ -9,20 +9,24 @@ const container = `<?xml version="1.0"?>
 </container>`;
 
 describe("findOpfPath", () => {
-    it("finds the OPF path in a real container.xml", () => {
-        expect(findOpfPath(container)).toBe("OEBPS/metadata.opf");
-    });
+  it("finds the OPF path in a real container.xml", () => {
+    expect(findOpfPath(container)).toBe("OEBPS/metadata.opf");
+  });
 
-    it("finds an OPF at the root of the zip", () => {
-        const xml = container.replace("OEBPS/metadata.opf", "content.opf");
-        expect(findOpfPath(xml)).toBe("content.opf");
-    });
+  it("finds an OPF at the root of the zip", () => {
+    const xml = container.replace("OEBPS/metadata.opf", "content.opf");
+    expect(findOpfPath(xml)).toBe("content.opf");
+  });
 
-    it("throws when there is no rootfile element", () => {
-        expect(() => findOpfPath("<container><rootfiles/></container>")).toThrow("rootfile element");
-    });
+  it("throws when there is no rootfile element", () => {
+    expect(() => findOpfPath("<container><rootfiles/></container>")).toThrow(
+      "rootfile element",
+    );
+  });
 
-    it("throws when rootfile has no full-path attribute", () => {
-        expect(() => findOpfPath("<container><rootfiles><rootfile/></rootfiles></container>")).toThrow("full-path");
-    });
+  it("throws when rootfile has no full-path attribute", () => {
+    expect(() =>
+      findOpfPath("<container><rootfiles><rootfile/></rootfiles></container>"),
+    ).toThrow("full-path");
+  });
 });

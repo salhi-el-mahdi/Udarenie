@@ -2,7 +2,7 @@
 
 ## Problem
 
-We ran the engine on a real book (a Russian edition of *Crime and Punishment*). The report listed 853 different unknown words, 1,875 occurrences in total. Two findings:
+We ran the engine on a real book (a Russian edition of _Crime and Punishment_). The report listed 853 different unknown words, 1,875 occurrences in total. Two findings:
 
 - **Gaps.** A few common words are missing from the main dictionary, for example `насчёт`, `почем` and `выгоднее`.
 - **False positives.** Most of the unknown words with the highest counts are names and places (Свидригайлов, Лебезятников, Дунечка). A general dictionary will never contain them.
@@ -27,7 +27,7 @@ The two dictionaries are **not merged at build time**. At run time, one wrapper 
 
 - **Corrections to wrong main entries.** We assume the main data is reliable enough, and we have found no errors so far. Because the main dictionary wins, the overlay cannot correct it. If we find a wrong entry, we deal with it then.
 - **Case-sensitive lookup.** A name can look like a common word, and the engine lowercases words before lookup, so it could not tell them apart. In general we cannot assume that such a pair has a different stress, and a capital letter is an unreliable signal anyway, because any word starting a sentence is capitalized. We have no known case, so we postpone it.
-- **An ignore list in the engine.** The engine does not need one. An unknown word is returned unmarked, so the text is not harmed. The only problem is that the same words keep appearing in reports, and that is solved in the store with an *ignored* status.
+- **An ignore list in the engine.** The engine does not need one. An unknown word is returned unmarked, so the text is not harmed. The only problem is that the same words keep appearing in reports, and that is solved in the store with an _ignored_ status.
 
 ## Later
 

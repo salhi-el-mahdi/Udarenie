@@ -4,7 +4,11 @@ import { isVowel } from "../text/vowels";
 import { shouldMarkStress } from "../rules/stress-policy";
 import { shouldReportUnknown } from "../rules/unknown-words";
 
-export function annotateWord(word: string, dictionary: StressDictionary, onUnknown?: (word: string) => void): string {
+export function annotateWord(
+  word: string,
+  dictionary: StressDictionary,
+  onUnknown?: (word: string) => void,
+): string {
   const stressIndex = dictionary.get(word.toLowerCase());
 
   if (stressIndex !== undefined) {
@@ -22,7 +26,10 @@ export function annotateWord(word: string, dictionary: StressDictionary, onUnkno
   }
 
   if (word.includes("-")) {
-    return word.split("-").map((part) => annotateWord(part, dictionary, onUnknown)).join("-");
+    return word
+      .split("-")
+      .map((part) => annotateWord(part, dictionary, onUnknown))
+      .join("-");
   }
   if (shouldReportUnknown(word)) {
     onUnknown?.(word.toLowerCase());

@@ -6,7 +6,7 @@ Everything else in this course is written in TypeScript. A handful of ideas expl
 
 ## 1. What a type is, and why types disappear
 
-A **type** describes the *shape* of a value: "a string", "an object with a `text` field that is a string".
+A **type** describes the _shape_ of a value: "a string", "an object with a `text` field that is a string".
 
 ```ts
 const name: string = "Anna";
@@ -18,28 +18,30 @@ TypeScript checks types **while you write** (in the editor and in the compiler),
 
 Consequences you will meet again and again:
 
-- Red underlines in the editor are TypeScript warning you *before* running. Pay attention to them.
+- Red underlines in the editor are TypeScript warning you _before_ running. Pay attention to them.
 - Tools like `tsx` and Vitest only strip the types; they do **not** check them. Code with type errors can still run, and then fail at runtime with confusing messages.
 - Types cannot protect you from data that arrives from outside (a file, an HTTP request). That data must be **checked at runtime** (see chapter 05).
 
 ## 2. Describing shapes
 
 ```ts
-interface User {            // the shape of an object
+interface User {
+  // the shape of an object
   name: string;
-  age?: number;             // ? means optional
+  age?: number; // ? means optional
 }
 
-type Status = "ok" | "error";             // a union: exactly one of these strings
-type Scores = Record<string, number>;     // an object with any string keys and number values
+type Status = "ok" | "error"; // a union: exactly one of these strings
+type Scores = Record<string, number>; // an object with any string keys and number values
 
-function greet(user: User, loud: boolean = false): string {   // default value, return type
+function greet(user: User, loud: boolean = false): string {
+  // default value, return type
   return loud ? user.name.toUpperCase() : user.name;
 }
 ```
 
 - `interface` and `type` overlap. Use `interface` for object shapes and `type` for unions and aliases. Consistency matters more than the choice.
-- `"ok"` as a type means *exactly that string*. This makes mistakes like `"okk"` a compile error.
+- `"ok"` as a type means _exactly that string_. This makes mistakes like `"okk"` a compile error.
 - `Promise<string>` means "a string that will arrive later" (chapter 04).
 - `undefined` means "no value here". Functions that might not find something often return `T | undefined`, which forces callers to handle the missing case.
 
@@ -47,39 +49,42 @@ function greet(user: User, loud: boolean = false): string {   // default value, 
 
 ```ts
 // math.ts
-export function add(a: number, b: number): number { return a + b; }   // named export
-export default function secret() {}                                    // default export (one per file)
+export function add(a: number, b: number): number {
+  return a + b;
+} // named export
+export default function secret() {} // default export (one per file)
 
 // other.ts
-import { add } from "./math";          // named import: braces, exact name
-import secret from "./math";           // default import: any name you like
-import type { User } from "./types";  // type-only import: erased at runtime
-export type { User } from "./types";   // type-only re-export
-export * from "./api";                 // re-export everything from a file
+import { add } from "./math"; // named import: braces, exact name
+import secret from "./math"; // default import: any name you like
+import type { User } from "./types"; // type-only import: erased at runtime
+export type { User } from "./types"; // type-only re-export
+export * from "./api"; // re-export everything from a file
 ```
 
-- `import type` documents that you only need the *description*, not any running code.
+- `import type` documents that you only need the _description_, not any running code.
 - `"type": "module"` in `package.json` switches the package to modern ES module syntax (`import`/`export`).
 - An `index.ts` that re-exports things is a package's "front door": only what it exports is public.
 
 ## 3a. Everyday syntax
 
 ```ts
-const total = 5;                       // cannot be reassigned. Prefer const.
-let counter = 0;                       // can be reassigned
+const total = 5; // cannot be reassigned. Prefer const.
+let counter = 0; // can be reassigned
 counter += 1;
 
-const message = `Hello ${name}, you have ${count} messages`;   // template string
+const message = `Hello ${name}, you have ${count} messages`; // template string
 
-const [first, second] = ["a", "b"];                            // array destructuring
-const { text, extra } = { text: "hi", extra: 1 };              // object destructuring
+const [first, second] = ["a", "b"]; // array destructuring
+const { text, extra } = { text: "hi", extra: 1 }; // object destructuring
 
-const double = (x: number) => x * 2;                           // arrow function
+const double = (x: number) => x * 2; // arrow function
 
-const port = Number(process.env.PORT ?? 4000);                 // ?? : use the right side only if the left is null/undefined
-const length = user?.name?.length;                             // ?. : stop safely if something is missing
+const port = Number(process.env.PORT ?? 4000); // ?? : use the right side only if the left is null/undefined
+const length = user?.name?.length; // ?. : stop safely if something is missing
 
-if (a === b) {}                        // always use ===, never ==
+if (a === b) {
+} // always use ===, never ==
 ```
 
 ## 3b. Strings and quotes
@@ -88,7 +93,7 @@ A string is delimited by a matching pair of quotes, and it **ends at the next ma
 
 ```ts
 const a = "double quotes";
-const b = 'single quotes';
+const b = "single quotes";
 const c = `backticks: can contain ${expressions} and span several lines`;
 ```
 
@@ -109,20 +114,20 @@ const ok3 = "Body like { \"text\": \"...\" }";    // escape each inner quote wit
 
 ```ts
 const numbers = [3, 1, 2];
-numbers.map((n) => n * 2);             // [6, 2, 4]  (new array)
-numbers.filter((n) => n > 1);          // [3, 2]
-numbers.includes(2);                   // true
-numbers.join("-");                     // "3-1-2"
-[...numbers].sort();                   // sorted COPY. sort() changes the original array!
+numbers.map((n) => n * 2); // [6, 2, 4]  (new array)
+numbers.filter((n) => n > 1); // [3, 2]
+numbers.includes(2); // true
+numbers.join("-"); // "3-1-2"
+[...numbers].sort(); // sorted COPY. sort() changes the original array!
 
-"молоко".slice(0, 3);                  // from index 0 up to (not including) 3
-"a-b".split("-");                      // ["a", "b"]
-"abc".indexOf("c");                    // 2   (-1 when not found)
-[..."abc"];                            // ["a", "b", "c"]  spread splits a string into characters
+"молоко".slice(0, 3); // from index 0 up to (not including) 3
+"a-b".split("-"); // ["a", "b"]
+"abc".indexOf("c"); // 2   (-1 when not found)
+[..."abc"]; // ["a", "b", "c"]  spread splits a string into characters
 
-const seen = new Set(["a", "b"]);      // unique values, fast has()
+const seen = new Set(["a", "b"]); // unique values, fast has()
 seen.has("a");
-const ages = new Map([["Anna", 30]]);  // key/value pairs, any key type
+const ages = new Map([["Anna", 30]]); // key/value pairs, any key type
 ages.get("Anna");
 ```
 
@@ -136,7 +141,7 @@ Two traps:
 ```ts
 function parse(text: string): number {
   if (!/^\d+$/.test(text)) {
-    throw new Error(`Not a number: "${text}"`);     // include the offending value
+    throw new Error(`Not a number: "${text}"`); // include the offending value
   }
   return Number(text);
 }
@@ -144,19 +149,19 @@ function parse(text: string): number {
 try {
   parse("abc");
 } catch (error) {
-  console.error(error);                              // handle, log, or rethrow
-  throw error;                                       // rethrow if you cannot fix it here
+  console.error(error); // handle, log, or rethrow
+  throw error; // rethrow if you cannot fix it here
 } finally {
   // runs in both cases (cleanup)
 }
 ```
 
 - Good error messages contain **what went wrong and the value that caused it**, and, if possible, how to fix it.
-- A `catch` variable has no useful type. To read a field such as an error code you assert it: `(error as NodeJS.ErrnoException).code`. An `as` assertion is a *promise to the compiler*, not a conversion. If you are wrong, nothing checks you.
+- A `catch` variable has no useful type. To read a field such as an error code you assert it: `(error as NodeJS.ErrnoException).code`. An `as` assertion is a _promise to the compiler_, not a conversion. If you are wrong, nothing checks you.
 
 ## 6. Numbers
 
-- `Number("")` is `0` and `Number("abc")` is `NaN`. Neither throws. Validate text *before* converting (for example with the pattern `^\d+$`).
+- `Number("")` is `0` and `Number("abc")` is `NaN`. Neither throws. Validate text _before_ converting (for example with the pattern `^\d+$`).
 - `NaN` is not equal to anything, including itself. Test with `Number.isNaN(x)`.
 - Integer halving: `(low + high) >> 1`.
 - Typed arrays (`Uint32Array`) are compact arrays of one numeric type, much smaller than normal arrays for millions of numbers. A `Buffer` is Node's container for raw bytes.

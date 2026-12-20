@@ -2,18 +2,18 @@
 
 ## Why this matters
 
-Code that nobody can understand or run is worth little, and the first thing a stranger sees about a project is its documentation. Good documentation also helps *you*: in three months you will be a stranger to your own code. Writing it is a skill, and the rules are learnable.
+Code that nobody can understand or run is worth little, and the first thing a stranger sees about a project is its documentation. Good documentation also helps _you_: in three months you will be a stranger to your own code. Writing it is a skill, and the rules are learnable.
 
 ## 1. Kinds of documentation
 
 A useful way to think about it separates four needs (this follows the well-known "Diataxis" framework):
 
-| Kind | Question it answers | Example |
-|---|---|---|
-| **Tutorial** | "Teach me, step by step, by doing" | build your first annotated text |
-| **How-to guide** | "How do I do this specific thing?" | how to run the API on another port |
-| **Reference** | "What exactly does this do?" | the API documentation: every endpoint, field and error |
-| **Explanation** | "Why is it built this way?" | the dictionary pipeline document, with its design decisions |
+| Kind             | Question it answers                | Example                                                     |
+| ---------------- | ---------------------------------- | ----------------------------------------------------------- |
+| **Tutorial**     | "Teach me, step by step, by doing" | build your first annotated text                             |
+| **How-to guide** | "How do I do this specific thing?" | how to run the API on another port                          |
+| **Reference**    | "What exactly does this do?"       | the API documentation: every endpoint, field and error      |
+| **Explanation**  | "Why is it built this way?"        | the dictionary pipeline document, with its design decisions |
 
 Mixing them in one page makes all of them worse. A README is mostly a short tutorial (quick start) plus signposts to the others.
 
@@ -24,7 +24,7 @@ Before writing, decide who reads this and what they already know.
 - A visitor deciding whether the project is worth their time: needs a one-line purpose, an example and a quick start.
 - A developer using your API: needs an exact reference.
 - A contributor: needs how to set up, test and follow conventions.
-- You in six months: needs the *why*.
+- You in six months: needs the _why_.
 
 ## 3. Rules that make documentation good
 
@@ -44,23 +44,26 @@ Before writing, decide who reads this and what they already know.
 
 ```markdown
 # Title
+
 ## Section
-**bold**, *italic*, `inline code`
+
+**bold**, _italic_, `inline code`
 
 - bullet
+
 1. numbered step
 
 [link text](https://example.com)
 [a file in the repo](docs/api.md)
 
 | Column | Column |
-|---|---|
-| cell | cell |
+| ------ | ------ |
+| cell   | cell   |
 ```
 
 - A fenced block starts and ends with three backticks; put the language after the first set (`powershell`, `json`, `ts`) for coloring.
 - **Relative links** (`docs/api.md`, `LICENSE`) are relative to the file that contains them and work both on GitHub and locally. A link to a file that does not exist is broken: create the target first, or write plain text until it exists.
-- To show a code block *inside* a code block, use four backticks for the outer one.
+- To show a code block _inside_ a code block, use four backticks for the outer one.
 - Preview while you write (in VS Code: `Ctrl+Shift+V`). If everything after some point turns into a code block, a closing fence is missing.
 
 ## 5. A README
@@ -69,7 +72,7 @@ Answer a stranger's questions, in this order: what is it, why does it exist, how
 
 Typical sections: title and one-sentence description, an example of input and output, features (what the **user** gets, not internals), requirements, quick start, how to run the tests, how it works (briefly), known limitations, project structure, links to other documents, status, and license.
 
-- The opening sentence says *what it does*, *for whom*, and *what exists*.
+- The opening sentence says _what it does_, _for whom_, and _what exists_.
 - **Features** are benefits ("punctuation and capitalization preserved"), not implementation details ("binary search").
 - **Status** has short lists (implemented, in progress, planned). Keep "planned" short and free of dates; details belong in the issue tracker.
 - A README that is verified in a fresh clone has few mistakes left.
@@ -93,13 +96,13 @@ An explanation document records **what was decided, why, what the alternatives w
 
 ## 8. Other useful files
 
-| File | Purpose |
-|---|---|
-| `LICENSE` | Permission to use the code |
-| `NOTICE.md` | Credits and conditions for other people's material |
-| `CHANGELOG.md` | What changed in each version, for users |
+| File              | Purpose                                            |
+| ----------------- | -------------------------------------------------- |
+| `LICENSE`         | Permission to use the code                         |
+| `NOTICE.md`       | Credits and conditions for other people's material |
+| `CHANGELOG.md`    | What changed in each version, for users            |
 | `CONTRIBUTING.md` | How others can help, and the project's conventions |
-| `docs/` | Everything longer than the README |
+| `docs/`           | Everything longer than the README                  |
 
 ## 9. Error messages are documentation too
 

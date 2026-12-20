@@ -18,9 +18,9 @@ The server must be **running** before you send requests: start it in one termina
 
 The API can be configured with environment variables.
 
-| Variable | Default | Meaning |
-|---|---|---|
-| `PORT` | `4000` | The HTTP port the API listens on |
+| Variable             | Default                             | Meaning                                                   |
+| -------------------- | ----------------------------------- | --------------------------------------------------------- |
+| `PORT`               | `4000`                              | The HTTP port the API listens on                          |
 | `UNKNOWN_WORDS_FILE` | `apps/api/data/unknown-words.jsonl` | Path to the JSON Lines file used for unknown-word reports |
 
 ## Privacy
@@ -61,9 +61,9 @@ Checks that the server is running and that its dictionary is loaded.
 
 **Response:** `200 OK`
 
-| Field | Type | Meaning |
-|---|---|---|
-| `status` | string | Always `"ok"` |
+| Field               | Type   | Meaning                                            |
+| ------------------- | ------ | -------------------------------------------------- |
+| `status`            | string | Always `"ok"`                                      |
 | `dictionaryEntries` | number | How many word forms the loaded dictionary contains |
 
 **Example**
@@ -73,7 +73,7 @@ curl http://localhost:4000/health
 ```
 
 ```json
-{"status":"ok","dictionaryEntries":3015599}
+{ "status": "ok", "dictionaryEntries": 3015599 }
 ```
 
 If the server is not running, there is no response: the connection is refused.
@@ -84,20 +84,20 @@ Adds stress marks to the text you send.
 
 **Request**
 
-| Header | Value |
-|---|---|
+| Header         | Value              |
+| -------------- | ------------------ |
 | `Content-Type` | `application/json` |
 
 The body is a JSON object with one field:
 
-| Field | Type | Required | Meaning |
-|---|---|---|---|
-| `text` | string | yes | The Russian text to annotate, at most 100,000 characters. It may be empty. |
+| Field  | Type   | Required | Meaning                                                                    |
+| ------ | ------ | -------- | -------------------------------------------------------------------------- |
+| `text` | string | yes      | The Russian text to annotate, at most 100,000 characters. It may be empty. |
 
 **Response:** `200 OK`
 
-| Field | Type | Meaning |
-|---|---|---|
+| Field           | Type   | Meaning                               |
+| --------------- | ------ | ------------------------------------- |
 | `annotatedText` | string | The same text with stress marks added |
 
 **Example**
@@ -109,7 +109,7 @@ curl -X POST http://localhost:4000/stress \
 ```
 
 ```json
-{"annotatedText":"Я люблю́ ру́сский язы́к."}
+{ "annotatedText": "Я люблю́ ру́сский язы́к." }
 ```
 
 **About the result**
@@ -135,12 +135,12 @@ Every error response has the same JSON shape:
 - `code` identifies the kind of error. It is stable: programs should use it to decide what to do.
 - `message` explains the problem to a person. Its wording may change, so do not match on it.
 
-| Status | `code` | When it happens |
-|---|---|---|
-| `400` | `INVALID_REQUEST` | The body is missing, is not valid JSON, is not a JSON object, or has no `text` field that is a string. Also returned when the `Content-Type` is not `application/json`, because the body is then ignored |
-| `404` | `NOT_FOUND` | The path does not exist, or the method is not supported for that path (for example `GET /stress`) |
-| `413` | `TEXT_TOO_LONG` | `text` has more than 100,000 characters, or the request body is larger than 1 MB |
-| `500` | `INTERNAL_ERROR` | Something unexpected failed on the server. The message is always generic, and the details are only in the server's log |
+| Status | `code`            | When it happens                                                                                                                                                                                          |
+| ------ | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `400`  | `INVALID_REQUEST` | The body is missing, is not valid JSON, is not a JSON object, or has no `text` field that is a string. Also returned when the `Content-Type` is not `application/json`, because the body is then ignored |
+| `404`  | `NOT_FOUND`       | The path does not exist, or the method is not supported for that path (for example `GET /stress`)                                                                                                        |
+| `413`  | `TEXT_TOO_LONG`   | `text` has more than 100,000 characters, or the request body is larger than 1 MB                                                                                                                         |
+| `500`  | `INTERNAL_ERROR`  | Something unexpected failed on the server. The message is always generic, and the details are only in the server's log                                                                                   |
 
 ### Examples
 
@@ -158,7 +158,12 @@ Content-Type: application/json; charset=utf-8
 ```
 
 ```json
-{"error":{"code":"INVALID_REQUEST","message":"Field \"text\" must be a string."}}
+{
+  "error": {
+    "code": "INVALID_REQUEST",
+    "message": "Field \"text\" must be a string."
+  }
+}
 ```
 
 A path that does not exist:
@@ -173,7 +178,7 @@ Content-Type: application/json; charset=utf-8
 ```
 
 ```json
-{"error":{"code":"NOT_FOUND","message":"No such endpoint."}}
+{ "error": { "code": "NOT_FOUND", "message": "No such endpoint." } }
 ```
 
 ## Notes for Windows (PowerShell)

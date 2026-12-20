@@ -4,10 +4,10 @@ import type { StressDictionary } from "./binary-dictionary";
 // (undefined), asks `fallback`. The result behaves like one dictionary.
 
 export function createFallbackDictionary(
-    primary: StressDictionary,
-    fallback: StressDictionary,
+  primary: StressDictionary,
+  fallback: StressDictionary,
 ): StressDictionary {
-    return {
-        get: (word) => primary.get(word) ?? fallback.get(word),
-    };
+  return {
+    get: (word) => primary.get(word) ?? fallback.get(word),
+  };
 }

@@ -6,15 +6,15 @@
 
 ## 1. Big-O: how cost grows
 
-**Big-O** describes how the work of an algorithm grows as the input size *n* grows. It ignores constant factors on purpose.
+**Big-O** describes how the work of an algorithm grows as the input size _n_ grows. It ignores constant factors on purpose.
 
-| Notation | Name | Example | For n = 3,000,000 |
-|---|---|---|---|
-| O(1) | constant | reading `array[i]`, a hash table lookup (on average) | 1 step |
-| O(log n) | logarithmic | binary search | about 22 steps |
-| O(n) | linear | scanning a list | 3,000,000 steps |
-| O(n log n) | | good sorting | about 65,000,000 steps |
-| O(n²) | quadratic | comparing every pair | far too many |
+| Notation   | Name        | Example                                              | For n = 3,000,000      |
+| ---------- | ----------- | ---------------------------------------------------- | ---------------------- |
+| O(1)       | constant    | reading `array[i]`, a hash table lookup (on average) | 1 step                 |
+| O(log n)   | logarithmic | binary search                                        | about 22 steps         |
+| O(n)       | linear      | scanning a list                                      | 3,000,000 steps        |
+| O(n log n) |             | good sorting                                         | about 65,000,000 steps |
+| O(n²)      | quadratic   | comparing every pair                                 | far too many           |
 
 Two cautions:
 
@@ -31,27 +31,29 @@ Look up a word in a **sorted** list by repeatedly discarding half:
 4. Repeat until nothing is left (not found).
 
 ```ts
-let low = 0, high = items.length - 1;
+let low = 0,
+  high = items.length - 1;
 while (low <= high) {
   const mid = (low + high) >> 1;
   const order = compare(items[mid], target);
   if (order === 0) return mid;
-  if (order < 0) low = mid + 1;     // middle is before the target: go right
-  else high = mid - 1;              // middle is after the target: go left
+  if (order < 0)
+    low = mid + 1; // middle is before the target: go right
+  else high = mid - 1; // middle is after the target: go left
 }
 return -1;
 ```
 
 Details that cause the classic bugs:
 
-- The data **must be sorted** by the *same ordering* the comparison uses. If the file was sorted by raw bytes, compare raw bytes. A locale-aware comparison (`localeCompare`) can order things differently and make the search miss items that are really there.
+- The data **must be sorted** by the _same ordering_ the comparison uses. If the file was sorted by raw bytes, compare raw bytes. A locale-aware comparison (`localeCompare`) can order things differently and make the search miss items that are really there.
 - The `+ 1` and `- 1` guarantee that the range shrinks every time. Without them the loop never ends.
 - Test the first item, the last item, a value before the first, a value after the last, a value between two items, an empty list and a one-item list.
 - A search for something **absent** must return "not found" cleanly. A prefix of a word is not the word.
 
 ## 3. Hash tables
 
-A hash table (a JavaScript `Map` or `Set`) turns a key into a number (a *hash*) and uses it to jump straight to where the value lives. Lookups are **O(1) on average**: usually the fastest option per lookup.
+A hash table (a JavaScript `Map` or `Set`) turns a key into a number (a _hash_) and uses it to jump straight to where the value lives. Lookups are **O(1) on average**: usually the fastest option per lookup.
 
 The price: the whole table must be **built in memory**. Millions of entries means millions of objects and strings allocated before the first lookup, which costs startup time and memory.
 
@@ -59,11 +61,11 @@ The price: the whole table must be **built in memory**. Millions of entries mean
 
 For one real dataset (3 million entries) we measured both on one test machine:
 
-| | Hash table (`Map`) | Binary search on the raw bytes |
-|---|---|---|
-| Startup | about 4 s | well under 1 s (up to ~2 s on slower machines) |
-| Extra memory | about 240 MB | about 85 MB |
-| One lookup | 0.18 µs | 3.2 µs |
+|              | Hash table (`Map`) | Binary search on the raw bytes                 |
+| ------------ | ------------------ | ---------------------------------------------- |
+| Startup      | about 4 s          | well under 1 s (up to ~2 s on slower machines) |
+| Extra memory | about 240 MB       | about 85 MB                                    |
+| One lookup   | 0.18 µs            | 3.2 µs                                         |
 
 The hash table is about 17 times faster per lookup, yet binary search can still be the better choice when lookups are rarely the bottleneck (a chapter of text costs a few milliseconds either way) and startup and memory matter (every process pays them).
 
@@ -73,13 +75,13 @@ The method matters more than the answer:
 2. Measure each option on **realistic** data and workload.
 3. Pick the cheapest one that is fast enough. Keep a seam so you can change later.
 
-Other structures sit between these two: a **trie** (a tree that shares common word beginnings; very compact), a **DAWG** or **finite-state transducer** (shares beginnings *and* endings), a **hash index over raw bytes**, or an embedded database such as SQLite.
+Other structures sit between these two: a **trie** (a tree that shares common word beginnings; very compact), a **DAWG** or **finite-state transducer** (shares beginnings _and_ endings), a **hash index over raw bytes**, or an embedded database such as SQLite.
 
 ## 5. Bytes, arrays and memory
 
 - Millions of small JavaScript strings are expensive. Keeping the data as **one Buffer** of raw bytes plus a compact **index** (`Uint32Array`) of where each record starts avoids creating them.
 - **Streaming** processes data in pieces so memory stays flat however large the input is (chapter 04).
-- In UTF-8, characters take 1 to 4 bytes, so a position in a *file* is a byte offset, not a character offset (chapter 02).
+- In UTF-8, characters take 1 to 4 bytes, so a position in a _file_ is a byte offset, not a character offset (chapter 02).
 
 ## 6. Caching
 
