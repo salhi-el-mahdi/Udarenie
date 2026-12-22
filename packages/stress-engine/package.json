@@ -8,14 +8,16 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
     "test:watch": "vitest",
     "build:dictionary": "tsx scripts/build-dictionary.ts"
   },
   "devDependencies": {
+    "@repo/eslint-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
     "@types/node": "26.4.1",
+    "eslint": "10.9.1",
     "tsx": "^4.23.15",
     "vitest": "^5.0.5"
   }

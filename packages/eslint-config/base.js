@@ -35,6 +35,18 @@ export const config = [
     },
   },
   {
+    rules: {
+      curly: ["error", "all"],
+    },
+  },
+  {
+    files: ["**/*.{ts,tsx}"],
+    rules: {
+      "no-undef": "off",
+      "no-unused-vars": "off",
+    },
+  },
+  {
     ignores: ["dist/**"],
   },
 ];
