@@ -18,6 +18,7 @@ export async function loadDictionary(
     if ((error as NodeJS.ErrnoException).code === "ENOENT") {
       throw new Error(
         `Dictionary file not found: ${filePath}\nRun: pnpm --filter @udarenie/stress-engine build:dictionary`,
+        { cause: error },
       );
     }
     throw error;

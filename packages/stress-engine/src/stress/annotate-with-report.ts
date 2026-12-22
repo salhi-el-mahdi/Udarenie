@@ -23,7 +23,9 @@ export function annotateTextWithReport(
   const unknownWords = [...unknownWordCount]
     .map(([word, count]) => ({ word, count }))
     .sort((a, b) => {
-      if (a.count !== b.count) return b.count - a.count;
+      if (a.count !== b.count) {
+        return b.count - a.count;
+      }
       return a.word < b.word ? -1 : 1;
     });
 

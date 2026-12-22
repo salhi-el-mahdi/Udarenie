@@ -1,4 +1,4 @@
-const WORD = /[А-Яа-яЁё\u0301]+(?:-[А-Яа-яЁё\u0301]+)*/;
+const WORD = /[\u0301А-Яа-яЁё]+(?:-[\u0301А-Яа-яЁё]+)*/;
 
 const TOKEN = new RegExp(
   [WORD, /[.,!?;:()]/, /\s+/, /[\s\S]/].map((r) => r.source).join("|"),
