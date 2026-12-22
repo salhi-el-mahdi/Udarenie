@@ -1,13 +1,14 @@
 {
   "$schema": "https://turborepo.dev/schema.json",
   "ui": "tui",
+  "globalPassThroughEnv": ["PORT", "UNKNOWN_WORDS_FILE"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**"],
-      "test": {}
+      "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**"]
     },
+    "test": {},
     "lint": {
       "dependsOn": ["^lint"]
     },

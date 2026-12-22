@@ -8,6 +8,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
+    "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
     "test:watch": "vitest",
     "annotate": "tsx scripts/annotate-epub.ts"
@@ -17,8 +18,10 @@
     "jszip": "^3.10.2"
   },
   "devDependencies": {
+    "@repo/eslint-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
     "@udarenie/stress-engine": "workspace:*",
+    "eslint": "10.9.1",
     "tsx": "^4.23.15",
     "vitest": "^5.0.5"
   }
