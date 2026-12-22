@@ -15,7 +15,10 @@ async function writeNew(
     });
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "EEXIST") {
-      throw new Error(`"${path}" already exists. Use --force to overwrite it.`);
+      throw new Error(
+        `"${path}" already exists. Use --force to overwrite it.`,
+        { cause: error },
+      );
     }
 
     throw error;
