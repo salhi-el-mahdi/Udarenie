@@ -12,15 +12,15 @@ Example: `feat(epub-adapter): add a script to annotate an EPUB file (UDA-12)`
 
 ### Types
 
-| Type | Use it for |
-|---|---|
-| `feat` | New behaviour that users or other code can use |
-| `fix` | A bug fix |
-| `test` | Tests only, no change to the code under test |
-| `docs` | Documentation only (`docs/`, README, course chapters) |
-| `style` | Formatting only, no change in behaviour (Prettier runs) |
-| `refactor` | Restructuring code without changing its behaviour |
-| `chore` | Tooling, configuration, dependencies |
+| Type       | Use it for                                              |
+| ---------- | ------------------------------------------------------- |
+| `feat`     | New behaviour that users or other code can use          |
+| `fix`      | A bug fix                                               |
+| `test`     | Tests only, no change to the code under test            |
+| `docs`     | Documentation only (`docs/`, README, course chapters)   |
+| `style`    | Formatting only, no change in behaviour (Prettier runs) |
+| `refactor` | Restructuring code without changing its behaviour       |
+| `chore`    | Tooling, configuration, dependencies                    |
 
 ### Scopes
 
