@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import type { StressDictionary } from "../dictionary/binary-dictionary";
-import { createFallbackDictionary } from "../dictionary/fallback-dictionary";
+import type { StressDictionary } from "../../dictionary/binary-dictionary";
+import { createFallbackDictionary } from "../../dictionary/fallback-dictionary";
 
 function fakeDictionary(entries: Record<string, number>): StressDictionary {
   const map = new Map(Object.entries(entries));

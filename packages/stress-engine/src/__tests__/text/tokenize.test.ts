@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { tokenize, isWord } from "../text/tokenize";
+import { tokenize, isWord } from "../../text/tokenize";
 
 describe("tokenize", () => {
   it("never loses characters", () => {

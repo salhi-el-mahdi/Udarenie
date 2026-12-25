@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadCombinedDictionary } from "../dictionary/load-combined-dictionary";
+import { loadCombinedDictionary } from "../../dictionary/load-combined-dictionary";
 
 let dir: string;
 

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { annotateText } from "../stress/annotate-text";
-import { dictionaryFromEntries } from "./helpers/test-dictionary";
+import { annotateText } from "../../stress/annotate-text";
+import { dictionaryFromEntries } from "../helpers/test-dictionary";
 
 const dictionary = dictionaryFromEntries({
   русский: 1,

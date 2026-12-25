@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseStressTsv } from "../dictionary/parse-stress-tsv";
+import { parseStressTsv } from "../../dictionary/parse-stress-tsv";
 
 describe("parseStressTsv", () => {
   it("finds a word from a valid line", () => {

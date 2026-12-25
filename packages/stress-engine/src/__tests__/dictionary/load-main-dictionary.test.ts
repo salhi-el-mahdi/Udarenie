@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { loadMainDictionary } from "../dictionary/load-main-dictionary";
+import { loadMainDictionary } from "../../dictionary/load-main-dictionary";
 
 describe("loadMainDictionary", () => {
   it("explains how to fix a missing dictionary file", async () => {
