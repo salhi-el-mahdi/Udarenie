@@ -11,6 +11,7 @@
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
     "test:watch": "vitest",
+    "check-types": "tsc --noEmit",
     "build:dictionary": "tsx scripts/build-dictionary.ts"
   },
   "devDependencies": {
