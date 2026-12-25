@@ -1,6 +1,10 @@
 import { fileURLToPath } from "node:url";
 
-import { loadDictionary } from "@udarenie/stress-engine";
+import {
+  createFallbackDictionary,
+  loadDictionary,
+  loadStressTsv,
+} from "@udarenie/stress-engine";
 import { createApp } from "./app";
 import { createFileUnknownWordStore } from "./file-unknown-word-store";
 
@@ -13,7 +17,15 @@ const defaultPath = fileURLToPath(
 const unknownWordsFile = process.env.UNKNOWN_WORDS_FILE ?? defaultPath;
 
 async function main() {
-  const dictionary = await loadDictionary();
+  const mainDictionary = await loadDictionary();
+  const overlayFile = process.env.OVERLAY_FILE;
+
+  let dictionary = mainDictionary;
+
+  if (overlayFile !== undefined) {
+    const overlay = await loadStressTsv(overlayFile);
+    dictionary = createFallbackDictionary(mainDictionary, overlay);
+  }
 
   const store = createFileUnknownWordStore(unknownWordsFile);
 
