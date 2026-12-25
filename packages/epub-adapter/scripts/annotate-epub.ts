@@ -1,6 +1,11 @@
 import { parse, join } from "node:path";
 import { readFile, writeFile } from "node:fs/promises";
-import { annotateText, loadDictionary } from "@udarenie/stress-engine";
+import {
+  annotateText,
+  createFallbackDictionary,
+  loadDictionary,
+  loadStressTsv,
+} from "@udarenie/stress-engine";
 import { annotateEpub } from "../src/annotate-epub";
 
 async function writeNew(
@@ -49,7 +54,15 @@ async function main() {
 
   const input = await readFile(inputPath);
 
-  const dictionary = await loadDictionary();
+  const mainDictionary = await loadDictionary();
+  const overlayFile = process.env.OVERLAY_FILE;
+
+  let dictionary = mainDictionary;
+
+  if (overlayFile !== undefined) {
+    const overlay = await loadStressTsv(overlayFile);
+    dictionary = createFallbackDictionary(mainDictionary, overlay);
+  }
 
   const counts = new Map<string, number>();
 
