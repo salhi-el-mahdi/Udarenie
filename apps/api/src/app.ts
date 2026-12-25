@@ -1,4 +1,4 @@
-import express from "express";
+import express, { type Express } from "express";
 import {
   annotateTextWithReport,
   type StressDictionary,
@@ -14,7 +14,7 @@ import {
 export function createApp(
   dictionary: StressDictionary,
   store: UnknownWordStore = noopUnknownWordStore,
-) {
+): Express {
   const app = express();
   app.use(express.json({ limit: "1mb" }));
 

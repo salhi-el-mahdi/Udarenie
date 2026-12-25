@@ -65,7 +65,7 @@ describe("createFileUnknownWordStore", () => {
 
     expect(lines).toHaveLength(2);
 
-    expect(JSON.parse(lines[0])).toEqual({
+    expect(JSON.parse(lines[0]!)).toEqual({
       at: "2026-01-01T00:00:00.000Z",
       words: [
         {
@@ -75,7 +75,7 @@ describe("createFileUnknownWordStore", () => {
       ],
     });
 
-    expect(JSON.parse(lines[1])).toEqual({
+    expect(JSON.parse(lines[1]!)).toEqual({
       at: "2026-01-01T00:00:00.000Z",
       words: [
         {
