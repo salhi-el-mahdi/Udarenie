@@ -77,4 +77,10 @@ describe("parseStressTsv", () => {
       /duplicate word on line 2/i,
     );
   });
+
+  it("counts the words, not the lines", () => {
+    const dictionary = parseStressTsv("# names\n\nслово\t2\nдунечка\t3\n");
+
+    expect(dictionary.size).toBe(2);
+  });
 });

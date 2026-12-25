@@ -62,5 +62,5 @@ export function parseStressTsv(text: string): StressDictionary {
     entries.set(word, index);
   }
 
-  return { get: (word) => entries.get(word) };
+  return { size: entries.size, get: (word) => entries.get(word) };
 }

@@ -8,6 +8,7 @@ export function createFallbackDictionary(
   fallback: StressDictionary,
 ): StressDictionary {
   return {
+    size: primary.size + fallback.size,
     get: (word) => primary.get(word) ?? fallback.get(word),
   };
 }

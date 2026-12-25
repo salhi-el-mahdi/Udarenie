@@ -4,7 +4,7 @@ import { createFallbackDictionary } from "../dictionary/fallback-dictionary";
 
 function fakeDictionary(entries: Record<string, number>): StressDictionary {
   const map = new Map(Object.entries(entries));
-  return { get: (word) => map.get(word) };
+  return { size: map.size, get: (word) => map.get(word) };
 }
 
 describe("createFallbackDictionary", () => {
@@ -51,5 +51,14 @@ describe("createFallbackDictionary", () => {
     const layered = createFallbackDictionary(primary, fallback);
 
     expect(layered.get("арбуз")).toBe(0);
+  });
+
+  it("adds the sizes of both dictionaries", () => {
+    const primary = fakeDictionary({ слово: 2, окно: 3 });
+    const fallback = fakeDictionary({ дунечка: 3 });
+
+    const dictionary = createFallbackDictionary(primary, fallback);
+
+    expect(dictionary.size).toBe(3);
   });
 });
