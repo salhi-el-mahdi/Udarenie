@@ -7,7 +7,7 @@ const DEFAULT_PATH = fileURLToPath(
   new URL("../../data/generated/ru-stress.tsv", import.meta.url),
 );
 
-export async function loadDictionary(
+export async function loadMainDictionary(
   filePath: string = DEFAULT_PATH,
 ): Promise<StressDictionary> {
   let bytes: Buffer;

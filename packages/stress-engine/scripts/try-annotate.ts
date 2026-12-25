@@ -1,8 +1,8 @@
-import { loadDictionary } from "../src/dictionary/load-dictionary";
+import { loadMainDictionary } from "../src/dictionary/load-main-dictionary";
 import { annotateText } from "../src/stress/annotate-text";
 
 async function main() {
-  const dictionary = await loadDictionary("data/generated/ru-stress.tsv");
+  const dictionary = await loadMainDictionary("data/generated/ru-stress.tsv");
 
   const text = `Привет, мир! Сегодня хорошая погода, и я решил немного прогуляться по городу. По дороге я встретил старого друга, которого не видел уже несколько лет.
 

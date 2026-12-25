@@ -1,6 +1,6 @@
 import type { StressDictionary } from "./binary-dictionary";
 import { createFallbackDictionary } from "./fallback-dictionary";
-import { loadDictionary } from "./load-dictionary";
+import { loadMainDictionary } from "./load-main-dictionary";
 import { loadStressTsv } from "./load-stress-tsv";
 
 export interface DictionaryFiles {
@@ -13,7 +13,7 @@ export interface DictionaryFiles {
 export async function loadCombinedDictionary(
   files: DictionaryFiles = {},
 ): Promise<StressDictionary> {
-  const mainDictionary = await loadDictionary(files.mainFile);
+  const mainDictionary = await loadMainDictionary(files.mainFile);
 
   if (files.overlayFile === undefined) {
     return mainDictionary;
