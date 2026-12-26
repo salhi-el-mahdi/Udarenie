@@ -86,6 +86,47 @@ function withCache(inner: StressDictionary): StressDictionary {
 
 The place where the real parts are created and connected is called the **composition root**: usually a program's startup file. Frameworks such as NestJS automate this wiring with a "DI container", but the idea is the same: parameters.
 
+## 4a. Factories and closures: set up once, use many times
+
+A **factory** is a function that builds an object and returns it:
+
+```ts
+function createGreeter(greeting: string) {
+  return {
+    greet: (name: string) => `${greeting}, ${name}!`,
+  };
+}
+
+const polite = createGreeter("Good morning"); // moment 1: setup, once
+polite.greet("Anna"); // moment 2: use
+polite.greet("Boris"); // moment 2 again
+```
+
+"Why doesn't `createGreeter` receive the name?" Because there are **two moments**:
+
+- The **outer** function runs once and receives what stays the same.
+- The **inner** function runs many times and receives what changes.
+
+`greet` still knows `greeting` after `createGreeter` has finished. This is a **closure**: a function remembers the variables that were around it when it was created.
+
+To read such code, ask for each parameter: "does it change at every call, or never?"
+
+## 4b. Combining objects behind one interface
+
+Two objects that keep the same promise can be combined into a third one that keeps it too:
+
+```ts
+function createFallback(primary: Lookup, fallback: Lookup): Lookup {
+  return {
+    get: (key) => primary.get(key) ?? fallback.get(key),
+  };
+}
+```
+
+- The code that uses a `Lookup` doesn't change. It can't tell whether there is one object behind it or three.
+- The result can be combined again: `createFallback(a, createFallback(b, c))`.
+- **`??` or `||`?** `??` moves on only when there is **no** value (`undefined` or `null`). `||` also moves on for `0` and `""`, which can be perfectly good answers.
+
 ## 5. Validate at the boundary, then trust the inside
 
 Data entering your program from outside (a file, a user, a network request) cannot be trusted, and TypeScript types cannot check it, because types vanish at runtime.
@@ -96,6 +137,8 @@ Data entering your program from outside (a file, a user, a network request) cann
 - Even data you wrote yourself earlier (a generated file) crosses a boundary when it is read later: it might be old, damaged or made by an older version. A single cheap sanity check there is worth it.
 
 **Fail fast, with a useful message.** When data is wrong, stopping with a clear error ("Invalid stress index 99 for 'молоко'; rebuild the dictionary") is far better than producing quietly wrong output. A build step should be strict. A user-facing server should reject bad requests with a clear `4xx` error and keep running.
+
+**Valid is not the same as correct.** Validation catches a value that has the wrong form, such as a position that points at a consonant. It can't catch a value with the right form that is simply untrue, such as the wrong vowel. For that you need a reliable source and a person who checks. When you aren't sure, showing nothing is often better than showing something wrong.
 
 ## 6. Make decisions with evidence
 
