@@ -49,10 +49,20 @@ A formatting commit must contain no change of behaviour, so a reviewer can skip 
 ```powershell
 git status
 git diff --stat
-pnpm test
+pnpm check
 ```
 
 Read the list of staged files. If a file does not belong to this commit's purpose, unstage it with `git restore --staged <file>`.
+
+## Branches and pull requests
+
+Nobody pushes directly to `main`. Every change goes through a pull request.
+
+1. Create one branch per Jira task, named `type/UDA-nn-short-name` (for example `feat/UDA-55-epub-upload`).
+2. Commit on that branch, following the rules above.
+3. Push the branch and open a pull request.
+4. Merge only when CI is green.
+5. Delete the branch after the merge.
 
 ## Fixing a mistake before pushing
 
