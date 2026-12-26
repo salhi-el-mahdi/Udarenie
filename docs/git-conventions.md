@@ -32,7 +32,7 @@ Example: `feat(epub-adapter): add a script to annotate an EPUB file (UDA-12)`
 2. Lowercase description, imperative mood ("add", not "added"), no full stop, and about 72 characters or fewer.
 3. Always end with the Jira key, `(UDA-nn)`.
 4. A feature and the tests written for it may go in one commit. Tests added later for existing behaviour use `test:`.
-5. The tests pass before you commit.
+5. `pnpm check` passes before you commit.
 
 ## Order for mixed work
 
@@ -61,12 +61,29 @@ Nobody pushes directly to `main`. Every change goes through a pull request.
 1. Create one branch per Jira task, named `type/UDA-nn-short-name` (for example `feat/UDA-55-epub-upload`).
 2. Commit on that branch, following the rules above.
 3. Push the branch and open a pull request.
-4. Merge only when CI is green.
-5. Delete the branch after the merge.
+4. Read your own changes once more (`gh pr diff`).
+5. Merge only when CI is green, always with **rebase**, so that `main` keeps every commit and gets no extra one.
+6. Delete the branch after the merge.
+
+With the GitHub command-line tool (`gh`):
+
+```powershell
+git switch -c type/UDA-nn-short-name
+# work, pnpm check, commit
+git push -u origin type/UDA-nn-short-name
+gh pr create --fill
+gh pr checks --watch
+gh pr diff
+gh pr merge --rebase --delete-branch
+```
+
+The last command also deletes the local branch, switches back to `main` and pulls it.
 
 ## Fixing a mistake before pushing
 
 - Undo the last commit and keep the changes: `git reset --soft HEAD~1`
-- Stage only some parts of a file: `git add -p` (answer `y` or `n` for each block)
+- Stage only some parts of a file: `git add -p` (answer `y` or `n` for each block, `s` to split it)
+- Rename or move a file and keep its history readable: `git mv <old> <new>`
+- See what the next commit will contain: `git diff --staged`
 
 Never rewrite commits that are already pushed.
