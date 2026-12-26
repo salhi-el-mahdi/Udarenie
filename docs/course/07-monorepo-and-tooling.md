@@ -167,6 +167,17 @@ git log origin/main..HEAD    # commits you have NOT pushed (empty means everythi
 git restore --staged <file>  # unstage a file without losing changes
 ```
 
+### Splitting, moving and undoing
+
+```powershell
+git add -p <file>            # choose block by block: y = yes, n = no, s = split it
+git diff --staged            # what the next commit will contain
+git mv <old> <new>           # rename or move a file that git tracks
+git reset --soft HEAD~1      # undo the last commit and keep its changes (only before you push)
+```
+
+You can change files in any order. What matters is which changes you put in each commit, and you can still decide that when you stage them.
+
 **Commands copied from instructions may not match your situation.** Someone's `git add` list assumes a state you may already have moved past (for example files you committed earlier). Run `git status` first and `git add` only the files it actually lists. If the state surprises you, read it before you act.
 
 ## 9. Windows and PowerShell notes

@@ -129,6 +129,20 @@ it("answers the health check", async () => {
 
 A smoke test is the shortest possible check that "the pieces connect": a script that imports the packages and prints one result. When you first wire two packages together, run a smoke test **before** writing real code on top, so configuration problems show up in isolation.
 
+## 9. Integration tests
+
+An integration test uses the **same tools** as a unit test. Only the content changes: real parts, and no fakes.
+
+- **What it finds:** parts that work alone and don't fit together.
+- **Real code, small data.** Use the real parser, the real store and the real engine, with a dictionary of five words and a book of one sentence. The test stays fast and doesn't need a file that isn't in git.
+- **Where it goes:** in the package that **uses** the other one. The package that is used must not know its users, or the two would depend on each other in a circle.
+- **Check every result.** One request can have two effects, such as an answer and a line in a file. Each one needs its own check.
+- **Work out the expected result yourself first**, from the rules. Copying what the program printed only proves that it prints what it prints.
+- **When it's red, ask which side is wrong**, the code or the expectation, before you change anything.
+- **Fix the clock.** If the program writes the time, give it a fixed date, or the expected line changes at every run.
+
+When a folder of tests gets too long to read, give it the same subfolders as the source code.
+
 ## Common mistakes
 
 - Never seeing a test fail.
@@ -150,4 +164,4 @@ A smoke test is the shortest possible check that "the pieces connect": a script 
 
 ## Where it appeared in Udarenie
 
-Unit tests for the parser, tokenizer and rules; `dictionaryFromEntries` as a helper; the `{ size, get }` stub; failing tests written first; the `smoke.ts` script; supertest for `/health`. Not yet written: an integration test against the real generated dictionary.
+Unit tests for the parser, tokenizer and rules; `dictionaryFromEntries` as a helper; the `{ size, get }` stub; failing tests written first; the `smoke.ts` script; supertest for `/health`. Later: integration tests of the EPUB adapter with the real engine, and of the API with the real engine and the real file store.

@@ -29,15 +29,15 @@ Suggested location in the repository: `docs/course/`. The `docs/` folder is wher
 | 12  | Writing documentation                 | kinds of docs, README, API reference, Markdown, rules for good docs                                                                       |
 | 13  | Working with files in Node.js         | paths, bytes and encodings, the fs toolbox, errors, safe writes, JSON Lines, testing with temporary folders                               |
 | 14  | File formats: ZIP, XML and EPUB       | parse and serialize, ZIP entries, the XML tree, XHTML, EPUB structure, writing back safely, testing with fixtures, reports from real runs |
+| 15  | Keeping code healthy                  | formatter, linter, type checker, error causes, caching between packages, CI, branches and pull requests, naming                           |
 
 ## Planned chapters
 
 Added after the matching part of the project is finished:
 
-- 15 Databases basics (storing unknown words)
-- 16 Browsers and CORS (calling the API from a web app)
-- 17 Docker and deployment
-- 18 GitHub, pull requests and automated checks
+- 16 Databases basics (storing unknown words)
+- 17 Browsers and CORS (calling the API from a web app)
+- 18 Docker and deployment
 
 ## The rule for growing this course
 
