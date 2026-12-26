@@ -41,7 +41,7 @@ describe("POST /stress: recording unknown words", () => {
     expect(calls).toEqual([]);
   });
 
-  it("records an unknown word", async () => {
+  it("increments the count instead of duplicating an existing unknown word", async () => {
     const { store, calls } = createFakeStore();
     const app = createApp(dictionary, store);
 
