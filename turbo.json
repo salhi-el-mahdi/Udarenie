@@ -1,7 +1,12 @@
 {
   "$schema": "https://turborepo.dev/schema.json",
   "ui": "tui",
-  "globalPassThroughEnv": ["PORT", "UNKNOWN_WORDS_FILE", "OVERLAY_FILE"],
+  "globalPassThroughEnv": [
+    "PORT",
+    "UNKNOWN_WORDS_FILE",
+    "OVERLAY_FILE",
+    "DICTIONARY_FILE"
+  ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
