@@ -4,14 +4,14 @@ import { loadMainDictionary } from "./load-main-dictionary";
 import { loadStressTsv } from "./load-stress-tsv";
 
 export interface DictionaryFiles {
-  mainFile?: string;
+  mainFile: string;
   overlayFile?: string;
 }
 
 // Loads the main dictionary and, if a path is given, the overlay.
 // The main dictionary wins; the overlay only fills its gaps.
 export async function loadCombinedDictionary(
-  files: DictionaryFiles = {},
+  files: DictionaryFiles,
 ): Promise<StressDictionary> {
   const mainDictionary = await loadMainDictionary(files.mainFile);
 

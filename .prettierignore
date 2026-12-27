@@ -3,7 +3,7 @@ dist
 coverage
 .turbo
 pnpm-lock.yaml
-packages/stress-engine/data/generated
+packages/dictionary-data/data/generated
 packages/epub-adapter/samples
 *.epub
 *.tsv

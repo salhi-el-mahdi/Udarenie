@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { loadCombinedDictionary } from "@udarenie/stress-engine";
 import { createApp } from "./app";
 import { createFileUnknownWordStore } from "./file-unknown-word-store";
+import { mainDictionaryFile } from "@udarenie/dictionary-data";
 
 const PORT = Number(process.env.PORT ?? 4000);
 
@@ -14,7 +15,7 @@ const unknownWordsFile = process.env.UNKNOWN_WORDS_FILE ?? defaultPath;
 
 async function main() {
   const dictionary = await loadCombinedDictionary({
-    mainFile: process.env.DICTIONARY_FILE,
+    mainFile: process.env.DICTIONARY_FILE ?? mainDictionaryFile,
     overlayFile: process.env.OVERLAY_FILE,
   });
 
