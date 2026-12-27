@@ -1,14 +1,9 @@
 import { readFile } from "node:fs/promises";
 import { createBinaryDictionary } from "./binary-dictionary";
 import type { StressDictionary } from "./binary-dictionary";
-import { fileURLToPath } from "node:url";
-
-const DEFAULT_PATH = fileURLToPath(
-  new URL("../../data/generated/ru-stress.tsv", import.meta.url),
-);
 
 export async function loadMainDictionary(
-  filePath: string = DEFAULT_PATH,
+  filePath: string,
 ): Promise<StressDictionary> {
   let bytes: Buffer;
 
@@ -16,10 +11,9 @@ export async function loadMainDictionary(
     bytes = await readFile(filePath);
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-      throw new Error(
-        `Dictionary file not found: ${filePath}\nRun: pnpm --filter @udarenie/stress-engine build:dictionary`,
-        { cause: error },
-      );
+      throw new Error(`Dictionary file not found: ${filePath}`, {
+        cause: error,
+      });
     }
     throw error;
   }

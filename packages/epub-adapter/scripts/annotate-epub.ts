@@ -2,6 +2,7 @@ import { parse, join } from "node:path";
 import { readFile, writeFile } from "node:fs/promises";
 import { annotateText, loadCombinedDictionary } from "@udarenie/stress-engine";
 import { annotateEpub } from "../src/annotate-epub";
+import { mainDictionaryFile } from "@udarenie/dictionary-data";
 
 async function writeNew(
   path: string,
@@ -50,6 +51,7 @@ async function main() {
   const input = await readFile(inputPath);
 
   const dictionary = await loadCombinedDictionary({
+    mainFile: process.env.DICTIONARY_FILE ?? mainDictionaryFile,
     overlayFile: process.env.OVERLAY_FILE,
   });
 

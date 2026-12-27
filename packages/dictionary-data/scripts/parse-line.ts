@@ -3,13 +3,11 @@ const VOWELS = new Set(["а", "е", "ё", "и", "о", "у", "ы", "э", "ю", "�
 const WORD_SHAPE = /^[а-яё]+(?:-[а-яё]+)*$/u;
 
 export function parseLine(line: string): { word: string; index: number } {
-  const parts = line.split("\t");
+  const [word, position, ...rest] = line.split("\t");
 
-  if (parts.length !== 2) {
+  if (word === undefined || position === undefined || rest.length > 0) {
     throw new Error(`Malformed line: ${line}`);
   }
-
-  const [word, position] = parts;
 
   if (!/^\d+$/.test(position)) {
     throw new Error(`Invalid position "${position}" in line: ${line}`);
@@ -28,8 +26,9 @@ export function parseLine(line: string): { word: string; index: number } {
   }
 
   const index = datasetPosition - 1;
+  const letter = word[index];
 
-  if (!VOWELS.has(word[index])) {
+  if (letter === undefined || !VOWELS.has(letter)) {
     throw new Error(
       `Position ${datasetPosition} does not point to a vowel in line: ${line}`,
     );

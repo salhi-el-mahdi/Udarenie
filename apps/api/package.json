@@ -12,6 +12,7 @@
     "test": "vitest run --fsModuleCachePath=node_modules/.vitest-cache"
   },
   "dependencies": {
+    "@udarenie/dictionary-data": "workspace:*",
     "@udarenie/shared-types": "workspace:*",
     "@udarenie/stress-engine": "workspace:*",
     "express": "^5.3.0"
