@@ -2,6 +2,7 @@ import JSZip from "jszip";
 import { describe, it, expect, beforeEach } from "vitest";
 import { annotateEpub } from "../annotate-epub";
 import { buildEpub } from "./helpers/build-epub";
+import { InvalidEpubError } from "../invalid-epub-error";
 
 const chapter = (text: string) =>
   `<?xml version="1.0" encoding="UTF-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml"><head><title>Т</title></head><body><p>${text}</p></body></html>`;
@@ -72,6 +73,25 @@ describe("annotateEpub", () => {
 
     await expect(annotateEpub(notAnEpub, (text) => text)).rejects.toThrow(
       "META-INF/container.xml",
+    );
+  });
+
+  it("rejects a file that is not a ZIP", async () => {
+    const photo = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]);
+
+    await expect(annotateEpub(photo, (text) => text)).rejects.toThrow(
+      InvalidEpubError,
+    );
+  });
+
+  it("rejects a book without a spine", async () => {
+    const book = await buildEpub({
+      ...files,
+      "OEBPS/metadata.opf": "<package/>",
+    });
+
+    await expect(annotateEpub(book, (text) => text)).rejects.toThrow(
+      InvalidEpubError,
     );
   });
 });

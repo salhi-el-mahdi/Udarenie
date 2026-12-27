@@ -1,12 +1,13 @@
 import { DOMParser } from "@xmldom/xmldom";
 import { posix } from "node:path";
+import { InvalidEpubError } from "./invalid-epub-error";
 
 export function findChapterPaths(opfXml: string, opfPath: string): string[] {
   const doc = new DOMParser().parseFromString(opfXml, "text/xml");
   const spine = doc.getElementsByTagName("spine").item(0);
 
   if (spine === null) {
-    throw new Error("OPF package has no spine element");
+    throw new InvalidEpubError("OPF package has no spine element");
   }
 
   const manifest = new Map<string, { href: string; type: string }>();
@@ -45,7 +46,9 @@ export function findChapterPaths(opfXml: string, opfPath: string): string[] {
     const item = manifest.get(idref);
 
     if (item === undefined) {
-      throw new Error(`spine refers to the unknown manifest id "${idref}"`);
+      throw new InvalidEpubError(
+        `spine refers to the unknown manifest id "${idref}"`,
+      );
     }
 
     if (item.type !== "application/xhtml+xml") {

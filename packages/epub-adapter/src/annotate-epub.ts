@@ -2,17 +2,26 @@ import JSZip from "jszip";
 import { annotateChapter } from "./annotate-chapter";
 import { findOpfPath } from "./find-opf-path";
 import { findChapterPaths } from "./find-chapter-paths";
+import { InvalidEpubError } from "./invalid-epub-error";
 
 export async function annotateEpub(
   epub: Buffer,
   annotate: (text: string) => string,
 ): Promise<Buffer> {
-  const zip = await JSZip.loadAsync(epub);
+  let zip: JSZip;
+
+  try {
+    zip = await JSZip.loadAsync(epub);
+  } catch (error) {
+    throw new InvalidEpubError("Not a valid EPUB: the file can't be opened", {
+      cause: error,
+    });
+  }
 
   const readText = async (name: string): Promise<string> => {
     const file = zip.file(name);
     if (file === null) {
-      throw new Error(`Not a valid EPUB: "${name}" is missing`);
+      throw new InvalidEpubError(`Not a valid EPUB: "${name}" is missing`);
     }
     return file.async("string");
   };
