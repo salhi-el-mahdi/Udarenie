@@ -1,6 +1,6 @@
 # Udarenie: the dictionary pipeline
 
-Concepts, code and decisions for `packages/stress-engine`. Written 28 October 2026.
+Concepts, code and decisions for `packages/dictionary-data` and `packages/stress-engine`. Written 28 October 2026, updated 27 December 2026 (the data moved to its own package).
 
 Udarenie adds stress marks to Russian text. The hard part is not the algorithm, it is the **data**: about 3 million word forms, each with a stress position. This document explains how that data gets from a public dataset into the engine, why each piece is built the way it is, and what we would change if the project grows (EPUB and PDF books, an API, more languages features).
 
@@ -13,13 +13,13 @@ The work is split into two moments: **build time** (run by hand, rarely) and **r
 ```
 BUILD TIME (pnpm build:dictionary)                     RUN TIME (engine starts)
 
-GitHub dataset ──download── data/raw/ru-stress-dict.gz
+GitHub dataset ──download──▶ data/raw/ru-stress-dict.gz
  (pinned commit,                    │ unzip + stream, one line at a time
   SHA-256 verified)                 ▼
                               parseLine  (validate + convert)
                                     │
                                     ▼
-                    data/generated/ru-stress.tsv ──read──▶ loadDictionary
+                    data/generated/ru-stress.tsv ──read──▶ loadMainDictionary
                      (sorted; "word<TAB>index" per line)         │
                                                                  ▼
                                               createBinaryDictionary  (binary search)
@@ -28,16 +28,24 @@ GitHub dataset ──download── data/raw/ru-stress-dict.gz
                                      annotateText(text, dictionary) ──▶ annotated text
 ```
 
-Folder roles in the package:
+Two packages share this work:
 
-| Folder                   | Purpose                                                                                |
-| ------------------------ | -------------------------------------------------------------------------------------- |
-| `src/`                   | Code that ships as the engine.                                                         |
-| `src/__tests__/`         | Tests, kept apart from product code (a future build can exclude them).                 |
-| `src/__tests__/helpers/` | Shared support code for tests. It is not a test itself and must not end in `.test.ts`. |
-| `scripts/`               | Developer tools run by hand (the dictionary build). Never shipped to users.            |
-| `data/raw/`              | Downloaded input. Git-ignored, rebuildable.                                            |
-| `data/generated/`        | The dictionary file the engine reads. Git-ignored, rebuildable.                        |
+| Package                    | Role                                                                                   |
+| -------------------------- | -------------------------------------------------------------------------------------- |
+| `packages/dictionary-data` | Downloads and builds the main dictionary, and holds the overlay. Exports two paths.    |
+| `packages/stress-engine`   | Reads whatever dictionary file it is given. It doesn't know where the data comes from. |
+
+The programs (the API and the EPUB script) use both packages, and tell the engine which files to load. The engine must not depend on `dictionary-data`: its code is MIT, the main data is CC BY-SA 4.0, and the engine should work with any dictionary in this format.
+
+Folders of `packages/dictionary-data`:
+
+| Folder or file     | Purpose                                                                                        |
+| ------------------ | ---------------------------------------------------------------------------------------------- |
+| `src/index.ts`     | Exports `mainDictionaryFile` and `overlayFile`, the full paths of the two dictionaries.        |
+| `scripts/`         | The dictionary build, run by hand.                                                             |
+| `data/raw/`        | Downloaded input. Git-ignored, rebuildable.                                                    |
+| `data/generated/`  | The main dictionary file. Git-ignored, rebuildable.                                            |
+| `data/overlay.tsv` | Hand-made entries for missing words. Tracked by git. See [the overlay](overlay-dictionary.md). |
 
 ---
 
@@ -50,7 +58,7 @@ The dictionary comes from `eugenysilin/russian-ukrainian-stress-data`, which is 
 - We store a different number: the **index of the stressed vowel itself** (`5` for «молоко»). The build script subtracts 1. One convention, converted in one place.
 - The download is **pinned** to a specific commit (`43f8dbb2b1af21350ec8d4109055de2dab06dc0f`) and checked against a **SHA-256** fingerprint, so the dictionary cannot change silently.
 
-An audit of the whole file showed: every word is lowercase Cyrillic, hyphens appear only between letters, there are no duplicates, the file is already sorted by byte order, 66,827 entries contain a hyphen, 6,462 words have a single vowel, and 107,847 entries are stressed on `ё`.
+An audit of the whole file showed: every word is lowercase Cyrillic, hyphens appear only between letters, there are no duplicates, the file is already sorted by byte order, 66,827 entries contain a hyphen, 6,462 words have a single vowel, and 107,847 of the 115,006 entries that contain `ё` are stressed on it (the other 7,159 have their main stress on a different vowel, see section 8.3).
 
 ---
 
@@ -105,7 +113,7 @@ Two jobs: get a **verified** raw file, then convert it.
 2. If the file already exists, compute its SHA-256. A match means done.
 3. Otherwise download it into memory, check the fingerprint, and only then write it to disk.
 
-Verifying **before** writing matters: a bad download never lands on disk, so the next run cannot mistake it for a good file. Paths are resolved from the script's own location (`new URL("../data/raw", import.meta.url)`), not from the folder the command was started in.
+Verifying **before** writing matters: a bad download never lands on disk, so the next run cannot mistake it for a good file. Paths are resolved from the script's own location, inside `packages/dictionary-data` (`new URL("../data/raw", import.meta.url)`), not from the folder the command was started in.
 
 ### 4.2 `convertDictionary`: stream, validate, write safely
 
@@ -134,7 +142,7 @@ await rename(tempFile, OUTPUT_FILE);
 - **A temp file, then `rename`**: output goes to `ru-stress.tsv.tmp` and is renamed only when everything succeeded. A failure on line 2,000,000 leaves the previous good file untouched and deletes the temp file.
 - **The ordering check** protects the next stage: binary search only works on sorted data.
 
-Result: `data/generated/ru-stress.tsv`, 3,015,599 lines, about 72 MB.
+Result: `packages/dictionary-data/data/generated/ru-stress.tsv`, 3,015,599 lines, about 72 MB.
 
 ---
 
@@ -221,28 +229,20 @@ What it buys the project:
 1. **Small tests.** A test passes a dictionary with a few words instead of loading 72 MB. The helper `dictionaryFromEntries({ русский: 1, язык: 2 })` builds one from a readable object (it sorts the keys and produces the real file format, because binary search needs sorted data).
 2. **No hidden loading.** Importing the engine does not read a file as a side effect. Loading happens once, in one place.
 3. **Swappable parts.** Anything with the shape `{ get, size }` works: the binary dictionary, a `Map`, a cached wrapper, or a dictionary that adds the user's own words. The cache from section 6.3 is just another `StressDictionary` that wraps one.
-4. **One place that wires things together.** `loadDictionary` is that place: it knows where the file is and how to read it. Applications call it at startup and pass the result into the engine.
+4. **One place that wires things together.** The program that starts chooses the files, and `loadCombinedDictionary` reads them and combines them. The result goes into the engine as a parameter.
 
 ```ts
-export async function loadDictionary(
-  filePath: string = DEFAULT_PATH,
-): Promise<StressDictionary> {
-  let bytes: Buffer;
-  try {
-    bytes = await readFile(filePath);
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-      throw new Error(
-        `Dictionary file not found: ${filePath}\nRun: pnpm --filter @udarenie/stress-engine build:dictionary`,
-      );
-    }
-    throw error;
-  }
-  return createBinaryDictionary(bytes);
-}
+const dictionary = await loadCombinedDictionary({
+  mainFile: process.env.DICTIONARY_FILE ?? mainDictionaryFile,
+  overlayFile: process.env.OVERLAY_FILE ?? overlayFile,
+});
 ```
 
-`DEFAULT_PATH` is resolved from the module's own location, so it works from any working folder. `async`/`await` is needed because reading a file takes time and returns a Promise (a "ticket" for a result that will arrive).
+- `loadMainDictionary` reads the main file as bytes, for the binary search. A missing file gives a clear error with its path.
+- `loadStressTsv` reads the overlay into a `Map` and checks every line.
+- `createFallbackDictionary` joins the two: the main dictionary is asked first, and the overlay only fills its gaps.
+
+`mainDictionaryFile` and `overlayFile` are resolved from the location of the `dictionary-data` package, so they work from any working folder. `async`/`await` is needed because reading a file takes time and returns a Promise (a "ticket" for a result that will arrive).
 
 NestJS has a DI container, which is the same idea with the wiring automated. Nothing here is wasted if the project moves there.
 
@@ -304,7 +304,10 @@ export function annotateWord(
 
 Two rules decide whether to show a mark. They are presentation choices, not facts about the language, so the data is left untouched:
 
-1. **Never mark `ё`.** It is always stressed, so a mark is redundant (`пришё́л` looks wrong). The `е` spelling of the same word still gets a mark, which is useful because most printed books write `е` for `ё`.
+1. **Never mark `ё`.** In almost every word it is the stressed vowel, so a mark is redundant (`пришё́л` looks wrong). The `е` spelling of the same word still gets a mark, which is useful because most printed books write `е` for `ё`.
+
+   There are real exceptions to "`ё` is always stressed". In compound words `ё` can carry only a secondary stress («восьмидесятитрёхлетний»), in hyphenated compounds each part has its own stress but the dictionary stores one position («автомат-гранатомёт»), and in a few words such as «ёфицировать» the `ё` is not stressed at all. In all of these the dictionary's single position points at another vowel. The rule above only decides about `ё` itself: that other vowel **is** marked, so the reader sees an unmarked `ё` plus one mark, which is a correct picture. The data comes from Wiktionary and is not proofread, so a few of these entries may also simply be wrong.
+
 2. **Do not mark words with a single vowel** (`мир`, `он`, `дом`): there is only one place the stress can go. Hyphenated words are counted as a whole, so `кто-то` (two vowels) is marked.
 
 They live in a separate small module so they can change or become user settings (for example a learner who wants every mark) without touching the lookup logic.
@@ -331,7 +334,7 @@ Example results on the real dictionary:
 - **Test the error paths too.** Bad dictionary entries (`{ молоко: 99 }`, `{ молоко: -1 }`, an index that lands on a consonant), a missing file, a malformed line. Wrap the call in an arrow function so the assertion can catch the error: `expect(() => fn()).toThrow()`.
 - **Test where the bug would show up.** A test on `annotateWord` never exercises the tokenizer; a stressed-word bug in the tokenizer needs a test on `tokenize` or `annotateText`.
 
-Run them with `pnpm --filter @udarenie/stress-engine test`.
+Run all of them with `pnpm test` from the root.
 
 ---
 
@@ -356,7 +359,7 @@ Anything derived from Wiktionary carries the same terms, so switching to another
 
 - **`ё` restoration.** Texts that write `е` for `ё` could be corrected using `ru-yo-dict.gz` from the same dataset.
 - **Words that need context.** One stress per word form is stored, so heteronyms (замо́к / за́мок) and case-dependent stress (the `ru-class-a` and `ru-locative` tables) cannot be decided from the dictionary alone. That is phase 4: a context model of our own, with the dictionary value type kept open for several readings.
-- **Coverage gaps.** Short function words such as «я», «и», «в», «не», «на» are not in the dataset and stay unmarked. Words missing from the dictionary are returned unchanged; how the API reports that is still undecided.
+- **Coverage gaps.** Short function words such as «я», «и», «в», «не», «на» are not in the dataset and stay unmarked. Words missing from both dictionaries are returned unchanged and recorded (see [unknown words](unknown-words.md)).
 - **Single-vowel policy and `ё` policy** may become options.
 
 **Pronunciation hints beyond stress (idea)**
@@ -365,7 +368,7 @@ Stress is not the only thing that makes Russian hard to read aloud. One example 
 
 **Books and clients**
 
-- **EPUB:** an adapter that extracts the text nodes of each chapter, calls the engine, and writes the result back into a new EPUB. The engine stays "text in, text out".
+- **EPUB** (done, `packages/epub-adapter`): an adapter that extracts the text nodes of each chapter, calls the engine, and writes the result back into a new EPUB. The engine stays "text in, text out".
 - **PDF:** much harder, because text must be extracted and then written back while preserving layout. It is its own project.
 - **Saving an annotated copy** is a job of the layer above the engine (store the generated file, or cache by file fingerprint), not of the engine.
 - **Large inputs:** annotate chapter by chapter; the engine is read-only and stateless, so chapters can be processed in parallel.
@@ -376,14 +379,14 @@ Stress is not the only thing that makes Russian hard to read aloud. One example 
 ## 12. Command cheat sheet
 
 ```powershell
-# run the tests
-pnpm --filter @udarenie/stress-engine test
+# run every check (format, types, lint, tests)
+pnpm check
 
 # download, validate and build the dictionary (about 72 MB output)
-pnpm --filter @udarenie/stress-engine build:dictionary
+pnpm --filter "@udarenie/dictionary-data" build:dictionary
 
-# demo on the real dictionary
-pnpm --filter @udarenie/stress-engine exec tsx scripts/try-annotate.ts
+# start the API with the real dictionary
+pnpm --filter "@udarenie/api" start
 
 # before every commit
 git status          # read the list; nothing from node_modules or data/
