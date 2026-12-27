@@ -15,6 +15,8 @@ Add a second, small dictionary, the **overlay**, used as a fallback when the mai
 
 The two dictionaries are **not merged at build time**. At run time, one wrapper with the same interface as the main dictionary asks the main dictionary first, and asks the overlay only if the main one has no answer. **The main dictionary always has priority.**
 
+The overlay lives in `packages/dictionary-data/data/overlay.tsv`. The API and the EPUB script use it by default, and the `OVERLAY_FILE` setting chooses another file.
+
 ## Why
 
 - **Licence.** The main data comes from `eugenysilin/russian-ukrainian-stress-data`, which is derived from Wiktionary (CC BY-SA 4.0; see `NOTICE.md`). ShareAlike may require that anything adapted from it and distributed stays under the same licence. A web app that keeps the dictionary on the server does not hand users a copy, but a mobile app or a browser extension ships the dictionary to them. Keeping our own entries in a separate file avoids mixing them into the ShareAlike data. This is not legal advice, so we revisit it before publishing an app.

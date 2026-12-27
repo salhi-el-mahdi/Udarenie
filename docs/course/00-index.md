@@ -1,6 +1,6 @@
 # Udarenie Course: what we learned while building
 
-These chapters collect the **general knowledge** picked up while building Udarenie: ideas you can reuse in any project. They are deliberately not about stress marks or Russian. For the project's own design, see `dictionary-pipeline-v2.md`.
+These chapters collect the **general knowledge** picked up while building Udarenie: ideas you can reuse in any project. They are deliberately not about stress marks or Russian. For the project's own design, see `dictionary-pipeline.md`.
 
 ## How to use this course
 
