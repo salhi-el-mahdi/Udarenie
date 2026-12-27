@@ -1,9 +1,9 @@
-import { DOMParser } from "@xmldom/xmldom";
 import { posix } from "node:path";
 import { InvalidEpubError } from "./invalid-epub-error";
+import { parseXml } from "./parse-xml";
 
 export function findChapterPaths(opfXml: string, opfPath: string): string[] {
-  const doc = new DOMParser().parseFromString(opfXml, "text/xml");
+  const doc = parseXml(opfXml, "text/xml");
   const spine = doc.getElementsByTagName("spine").item(0);
 
   if (spine === null) {

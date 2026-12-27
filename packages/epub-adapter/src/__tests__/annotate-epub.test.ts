@@ -94,4 +94,25 @@ describe("annotateEpub", () => {
       InvalidEpubError,
     );
   });
+
+  it("rejects a book with a broken chapter", async () => {
+    const book = await buildEpub({
+      ...files,
+      "OEBPS/one.html": "<html><body><p>Привет</body></html>",
+    });
+
+    await expect(annotateEpub(book, (text) => text)).rejects.toThrow(
+      InvalidEpubError,
+    );
+  });
+
+  it("does not blame the book when the annotate function fails", async () => {
+    const bug = new Error("bug in the engine");
+
+    await expect(
+      annotateEpub(epub, () => {
+        throw bug;
+      }),
+    ).rejects.toBe(bug);
+  });
 });
