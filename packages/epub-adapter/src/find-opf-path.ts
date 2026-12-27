@@ -1,8 +1,8 @@
-import { DOMParser } from "@xmldom/xmldom";
 import { InvalidEpubError } from "./invalid-epub-error";
+import { parseXml } from "./parse-xml";
 
 export function findOpfPath(containerXml: string): string {
-  const doc = new DOMParser().parseFromString(containerXml, "text/xml");
+  const doc = parseXml(containerXml, "text/xml");
   const rootfile = doc.getElementsByTagName("rootfile").item(0);
 
   if (rootfile === null) {

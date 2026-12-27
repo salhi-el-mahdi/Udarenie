@@ -1,5 +1,6 @@
-import { DOMParser, XMLSerializer } from "@xmldom/xmldom";
+import { XMLSerializer } from "@xmldom/xmldom";
 import type { Node, Text, Element } from "@xmldom/xmldom";
+import { parseXml } from "./parse-xml";
 
 const SKIPPED_ELEMENTS = new Set(["head", "style", "script"]);
 
@@ -26,7 +27,7 @@ export function annotateChapter(
   xhtml: string,
   annotate: (text: string) => string,
 ): string {
-  const doc = new DOMParser().parseFromString(xhtml, "application/xhtml+xml");
+  const doc = parseXml(xhtml, "application/xhtml+xml");
 
   walk(doc, annotate);
 
