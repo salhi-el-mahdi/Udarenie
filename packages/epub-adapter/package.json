@@ -9,7 +9,7 @@
   },
   "scripts": {
     "lint": "eslint . --max-warnings 0",
-    "test": "vitest run",
+    "test": "vitest run --fsModuleCachePath=node_modules/.vitest-cache",
     "test:watch": "vitest",
     "check-types": "tsc --noEmit",
     "annotate": "tsx scripts/annotate-epub.ts"
