@@ -26,6 +26,9 @@ importers:
       '@udarenie/dictionary-data':
         specifier: workspace:*
         version: link:../../packages/dictionary-data
+      '@udarenie/epub-adapter':
+        specifier: workspace:*
+        version: link:../../packages/epub-adapter
       '@udarenie/shared-types':
         specifier: workspace:*
         version: link:../../packages/shared-types
