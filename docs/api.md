@@ -23,6 +23,7 @@ The API can be configured with environment variables.
 | `PORT`               | `4000`                              | The HTTP port the API listens on                                                                          |
 | `UNKNOWN_WORDS_FILE` | `apps/api/data/unknown-words.jsonl` | Path to the JSON Lines file used for unknown-word reports                                                 |
 | `OVERLAY_FILE`       | none                                | Path to an extra dictionary file (`word<TAB>index`), used only for words missing from the main dictionary |
+| `DICTIONARY_FILE`    | `ru-stress.tsv` from the engine     | Path to the main dictionary file (`word<TAB>index`, sorted, without comments)                             |
 
 ## Privacy
 

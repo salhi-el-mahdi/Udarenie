@@ -14,6 +14,7 @@ const unknownWordsFile = process.env.UNKNOWN_WORDS_FILE ?? defaultPath;
 
 async function main() {
   const dictionary = await loadCombinedDictionary({
+    mainFile: process.env.DICTIONARY_FILE,
     overlayFile: process.env.OVERLAY_FILE,
   });
 
