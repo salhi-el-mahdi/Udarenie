@@ -2,7 +2,7 @@ import { parse, join } from "node:path";
 import { readFile, writeFile } from "node:fs/promises";
 import { annotateText, loadCombinedDictionary } from "@udarenie/stress-engine";
 import { annotateEpub } from "../src/annotate-epub";
-import { mainDictionaryFile } from "@udarenie/dictionary-data";
+import { mainDictionaryFile, overlayFile } from "@udarenie/dictionary-data";
 
 async function writeNew(
   path: string,
@@ -52,7 +52,7 @@ async function main() {
 
   const dictionary = await loadCombinedDictionary({
     mainFile: process.env.DICTIONARY_FILE ?? mainDictionaryFile,
-    overlayFile: process.env.OVERLAY_FILE,
+    overlayFile: process.env.OVERLAY_FILE ?? overlayFile,
   });
 
   const counts = new Map<string, number>();
