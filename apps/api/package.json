@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@udarenie/dictionary-data": "workspace:*",
+    "@udarenie/epub-adapter": "workspace:*",
     "@udarenie/shared-types": "workspace:*",
     "@udarenie/stress-engine": "workspace:*",
     "express": "^5.3.0"
