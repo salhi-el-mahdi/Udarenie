@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import type { ApiError, ApiErrorCode } from "@udarenie/shared-types";
+import { InvalidEpubError } from "@udarenie/epub-adapter";
 import { HttpError } from "./http-error";
 
 function send(
@@ -18,7 +19,7 @@ export function notFoundHandler(_req: Request, res: Response) {
 
 export function errorHandler(
   err: unknown,
-  _req: Request,
+  req: Request,
   res: Response,
   _next: NextFunction,
 ) {
@@ -27,11 +28,20 @@ export function errorHandler(
     return;
   }
 
+  if (err instanceof InvalidEpubError) {
+    send(res, 400, "INVALID_EPUB", err.message);
+    return;
+  }
+
   const type =
     typeof err === "object" && err !== null && "type" in err
       ? (err as { type: unknown }).type
       : undefined;
 
+  if (type === "entity.too.large" && req.path === "/epub") {
+    send(res, 413, "FILE_TOO_LARGE", "The book is larger than 20 MB.");
+    return;
+  }
   if (type === "entity.too.large") {
     send(res, 413, "TEXT_TOO_LONG", "Request body is too large.");
     return;
