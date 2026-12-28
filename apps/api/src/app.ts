@@ -1,15 +1,24 @@
 import express, { type Express } from "express";
 import {
+  annotateText,
   annotateTextWithReport,
   type StressDictionary,
 } from "@udarenie/stress-engine";
-import type { HealthResponse, StressResponse } from "@udarenie/shared-types";
+import {
+  type HealthResponse,
+  MAX_EPUB_BYTES,
+  type StressResponse,
+} from "@udarenie/shared-types";
 import { parseStressRequest } from "./validate";
 import { errorHandler, notFoundHandler } from "./error-handlers";
 import {
   type UnknownWordStore,
   noopUnknownWordStore,
 } from "./unknown-word-store";
+import { annotateEpub } from "@udarenie/epub-adapter";
+import { HttpError } from "./http-error";
+
+const EPUB_TYPE = "application/epub+zip";
 
 export function createApp(
   dictionary: StressDictionary,
@@ -46,6 +55,26 @@ export function createApp(
     };
     res.json(body);
   });
+
+  app.post(
+    "/epub",
+    express.raw({ type: EPUB_TYPE, limit: MAX_EPUB_BYTES }),
+    async (req, res) => {
+      if (!Buffer.isBuffer(req.body)) {
+        throw new HttpError(
+          415,
+          "UNSUPPORTED_TYPE",
+          `Send the book as the request body, with Content-Type: ${EPUB_TYPE}.`,
+        );
+      }
+
+      const annotated = await annotateEpub(req.body, (text) =>
+        annotateText(text, dictionary),
+      );
+
+      res.type(EPUB_TYPE).send(annotated);
+    },
+  );
 
   app.use(notFoundHandler);
   app.use(errorHandler);
