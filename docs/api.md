@@ -1,6 +1,6 @@
 # Udarenie API
 
-The Udarenie API adds stress marks to Russian text over HTTP: you send text as JSON and receive the same text with stress marks added. This document is the reference for its endpoints, requests, responses and errors.
+The Udarenie API adds stress marks to Russian text over HTTP: you send text as JSON, or a whole EPUB book, and receive it back with stress marks added. This document is the reference for its endpoints, requests, responses and errors.
 
 ## Base address
 
@@ -32,12 +32,12 @@ Unknown-word reports are used to identify gaps in the dictionary.
 The API stores only:
 
 - unknown words
-- their counts within a request
+- their counts within a request (a book is one request)
 - a timestamp
 
 The API does not store:
 
-- the submitted text
+- the submitted text or book
 - IP addresses
 - user accounts
 - any information that identifies the sender
@@ -48,10 +48,10 @@ Note that a hosting provider, reverse proxy, or other infrastructure may keep it
 
 ## Format
 
-- Requests and responses use **JSON**, and so do error responses.
-- A request that has a body must send the header `Content-Type: application/json`.
+- `/health` and `/stress` use **JSON**. `/epub` receives and returns an EPUB file. Error responses are always JSON.
+- A request that has a body must send the right `Content-Type` header: `application/json` for `/stress`, `application/epub+zip` for `/epub`.
 - Text is encoded in **UTF-8**.
-- The `text` field may contain at most **100,000 characters**, and the whole request body may be at most **1 MB**.
+- The `text` field may contain at most **100,000 characters**, and the whole JSON body may be at most **1 MB**. A book may be at most **20 MB**.
 
 ## Endpoints
 
@@ -121,6 +121,37 @@ curl -X POST http://localhost:4000/stress \
 - Some words are deliberately not marked: words with a single vowel, and the letter `ё`, which is always stressed. See [Known limitations](../README.md#known-limitations).
 - Error responses are described in [Errors](#errors).
 
+### `POST /epub`
+
+Adds stress marks to the EPUB book you send.
+
+**Request**
+
+| Header         | Value                  |
+| -------------- | ---------------------- |
+| `Content-Type` | `application/epub+zip` |
+
+The body is the EPUB file itself, not JSON. It may be at most **20 MB**.
+
+**Response:** `200 OK`
+
+The body is the annotated book, also with `Content-Type: application/epub+zip`. Save it as an `.epub` file.
+
+**Example**
+
+```bash
+curl -X POST http://localhost:4000/epub \
+  -H "Content-Type: application/epub+zip" \
+  --data-binary "@book.epub" \
+  -o book-annotated.epub
+```
+
+**About the result**
+
+- Stress marks are added to the text of the chapters, with the same rules as [`POST /stress`](#post-stress).
+- The other files of the book, such as images and styles, are not changed.
+- If the request fails, the response is JSON and not a book, so check the status before you use the saved file. See [Errors](#errors).
+
 ## Errors
 
 Every error response has the same JSON shape:
@@ -137,12 +168,15 @@ Every error response has the same JSON shape:
 - `code` identifies the kind of error. It is stable: programs should use it to decide what to do.
 - `message` explains the problem to a person. Its wording may change, so do not match on it.
 
-| Status | `code`            | When it happens                                                                                                                                                                                          |
-| ------ | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `400`  | `INVALID_REQUEST` | The body is missing, is not valid JSON, is not a JSON object, or has no `text` field that is a string. Also returned when the `Content-Type` is not `application/json`, because the body is then ignored |
-| `404`  | `NOT_FOUND`       | The path does not exist, or the method is not supported for that path (for example `GET /stress`)                                                                                                        |
-| `413`  | `TEXT_TOO_LONG`   | `text` has more than 100,000 characters, or the request body is larger than 1 MB                                                                                                                         |
-| `500`  | `INTERNAL_ERROR`  | Something unexpected failed on the server. The message is always generic, and the details are only in the server's log                                                                                   |
+| Status | `code`             | When it happens                                                                                                                                                                                                          |
+| ------ | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `400`  | `INVALID_REQUEST`  | `/stress` only: the body is missing, is not valid JSON, is not a JSON object, or has no `text` field that is a string. Also returned when the `Content-Type` is not `application/json`, because the body is then ignored |
+| `400`  | `INVALID_EPUB`     | `/epub` only: the body is empty or is not a valid EPUB. It cannot be opened, or a part that every EPUB needs is missing or broken                                                                                        |
+| `404`  | `NOT_FOUND`        | The path does not exist, or the method is not supported for that path (for example `GET /stress`)                                                                                                                        |
+| `413`  | `TEXT_TOO_LONG`    | `/stress` only: `text` has more than 100,000 characters, or the request body is larger than 1 MB                                                                                                                         |
+| `413`  | `FILE_TOO_LARGE`   | `/epub` only: the book is larger than 20 MB                                                                                                                                                                              |
+| `415`  | `UNSUPPORTED_TYPE` | `/epub` only: the `Content-Type` is not `application/epub+zip`                                                                                                                                                           |
+| `500`  | `INTERNAL_ERROR`   | Something unexpected failed on the server. The message is always generic, and the details are only in the server's log                                                                                                   |
 
 ### Examples
 
