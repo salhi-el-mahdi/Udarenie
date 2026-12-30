@@ -4,9 +4,12 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { buildBook } from "./helpers/build-book";
+import JSZip from "jszip";
 
 const PORT = "4123";
 const url = `http://localhost:${PORT}`;
+const EPUB_TYPE = "application/epub+zip";
 
 let dir: string;
 let server: ChildProcess;
@@ -71,5 +74,24 @@ describe("the running server", () => {
     expect(await response.json()).toEqual({
       annotatedText: "Я люблю\u0301 тебя\u0301, Ду\u0301нечка.",
     });
+  });
+
+  it("annotates an EPUB sent over HTTP", async () => {
+    const book = await buildBook("Я люблю тебя, Дунечка.");
+
+    const response = await fetch(`${url}/epub`, {
+      method: "POST",
+      headers: { "Content-Type": EPUB_TYPE },
+      body: new Uint8Array(book),
+    });
+
+    const bytes = await response.arrayBuffer();
+
+    expect(response.status).toBe(200);
+
+    const zip = await JSZip.loadAsync(bytes);
+    const chapter = await zip.file("one.html")?.async("string");
+
+    expect(chapter).toContain("Я люблю\u0301 тебя\u0301, Ду\u0301нечка.");
   });
 });
