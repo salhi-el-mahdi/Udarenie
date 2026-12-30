@@ -1,26 +1,14 @@
 import { describe, it, expect, vi } from "vitest";
 import request from "supertest";
-import type {
-  StressDictionary,
-  UnknownWordCount,
-} from "@udarenie/stress-engine";
+import type { StressDictionary } from "@udarenie/stress-engine";
 import { createApp } from "../app";
 import type { UnknownWordStore } from "../unknown-word-store";
+import { createFakeStore } from "./helpers/fake-store";
 
 const dictionary: StressDictionary = {
   size: 1,
   get: (word) => (word === "люблю" ? 4 : undefined),
 };
-
-function createFakeStore() {
-  const calls: UnknownWordCount[][] = [];
-  const store: UnknownWordStore = {
-    async record(words) {
-      calls.push(words);
-    },
-  };
-  return { store, calls };
-}
 
 describe("POST /stress: recording unknown words", () => {
   it("records an unknown word", async () => {

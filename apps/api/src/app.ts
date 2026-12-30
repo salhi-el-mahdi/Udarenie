@@ -68,9 +68,25 @@ export function createApp(
         );
       }
 
+      const counts = new Map<string, number>();
+
       const annotated = await annotateEpub(req.body, (text) =>
-        annotateText(text, dictionary),
+        annotateText(text, dictionary, (word) => {
+          counts.set(word, (counts.get(word) ?? 0) + 1);
+        }),
       );
+
+      if (counts.size > 0) {
+        try {
+          const unknownWords = [...counts].map(([word, count]) => ({
+            word,
+            count,
+          }));
+          await store.record(unknownWords);
+        } catch (error) {
+          console.error("Could not record unknown words", error);
+        }
+      }
 
       res.type(EPUB_TYPE).send(annotated);
     },

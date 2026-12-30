@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { createApp } from "../app";
 import { buildBook } from "./helpers/build-book";
 import { MAX_EPUB_BYTES } from "@udarenie/shared-types";
+import { createFakeStore } from "./helpers/fake-store";
 
 const EPUB_TYPE = "application/epub+zip";
 
@@ -58,5 +59,31 @@ describe("POST /epub", () => {
 
     expect(response.status).toBe(413);
     expect(response.body.error.code).toBe("FILE_TOO_LARGE");
+  });
+
+  it("records an unknown word", async () => {
+    const { store, calls } = createFakeStore();
+
+    const response = await request(createApp(dictionary, store))
+      .post("/epub")
+      .set("Content-Type", EPUB_TYPE)
+      .send(await buildBook("Я люблю тестирование."))
+      .responseType("blob");
+
+    expect(response.status).toBe(200);
+    expect(calls).toEqual([[{ word: "тестирование", count: 1 }]]);
+  });
+
+  it("sends  one report for the whole book", async () => {
+    const { store, calls } = createFakeStore();
+
+    const response = await request(createApp(dictionary, store))
+      .post("/epub")
+      .set("Content-Type", EPUB_TYPE)
+      .send(await buildBook("тестирование <em>тестирование</em>"))
+      .responseType("blob");
+
+    expect(response.status).toBe(200);
+    expect(calls).toEqual([[{ word: "тестирование", count: 2 }]]);
   });
 });
