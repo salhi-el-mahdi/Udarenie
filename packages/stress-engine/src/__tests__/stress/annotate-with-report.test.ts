@@ -129,12 +129,9 @@ describe("annotateTextWithReport", () => {
   });
 
   it("does not report known hyphenated words", () => {
-    let annotationReport = annotateTextWithReport("чем-то", dictionary);
+    const report = annotateTextWithReport("русский-язык", dictionary);
 
-    expect(annotationReport.annotatedText).toBe(
-      annotateText("чем-то", dictionary),
-    );
-
-    expect(annotationReport.unknownWords).toEqual([]);
+    expect(report.annotatedText).toBe("ру\u0301сский-язы\u0301к");
+    expect(report.unknownWords).toEqual([]);
   });
 });
