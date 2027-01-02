@@ -25,7 +25,7 @@ Written Russian normally omits stress marks, which leaves learners unsure how wo
 - Fast lookups with a small memory footprint: the dictionary is a sorted file searched with binary search
 - Hyphenated words and words that already carry a stress mark are handled
 - A REST API with request validation and JSON error responses
-- A script that annotates whole EPUB books
+- Whole EPUB books annotated through the API or with a command-line script
 - Automated tests (unit, integration and end-to-end), run on every push
 
 ## Quick start
@@ -40,7 +40,7 @@ Written Russian normally omits stress marks, which leaves learners unsure how wo
 
 ```bash
 git clone https://github.com/salhi-el-mahdi/Udarenie.git
-cd udarenie
+cd Udarenie
 pnpm install
 ```
 
@@ -100,20 +100,20 @@ More detail: [dictionary pipeline](docs/dictionary-pipeline.md).
 
 - Words that are in neither dictionary are returned unchanged.
 - The dataset stores one stress position per word form, so words whose stress depends on context (such as замок) can be wrong.
+- The dataset also contains some wrong stresses, even in common words.
 - By design, the letter `ё` (always stressed) and words with a single vowel are not marked.
 
 ## Project structure
 
 ```text
 apps/
-  api/              Express API (POST /stress, GET /health)
+  api/              Express API (POST /stress, POST /epub, GET /health)
   web/              web app (starter template for now)
 packages/
   stress-engine/    tokenizer, stress rules, dictionary lookup
   dictionary-data/  dictionary build scripts and the overlay
   epub-adapter/     annotates EPUB books (library and command-line script)
   shared-types/     the API contract (request, response and error types)
-  shared-utils/     shared helpers (empty for now)
   eslint-config/    shared lint configuration
   typescript-config/ shared TypeScript configuration
 docs/               documentation and learning notes
@@ -128,19 +128,24 @@ docs/               documentation and learning notes
 
 ## Status
 
-**In progress**
+The engine and the API work for texts and EPUB books. The API is not online yet, so you run it on your own computer.
 
-- EPUB support: the script works, annotating books through the API comes next
+**Next**
 
-**Planned**
+- Safer handling of unusual or damaged EPUB files
+- A corrections file for wrong stresses in the dataset
+- A measurement of the accuracy on real texts
+- An OpenAPI description of the API
+
+**Later**
 
 - A review tool for words missing from the dictionary
 - A web playground
-- PDF support
 - A browser extension and a mobile app
+- PDF support
 - Restoring `ё` where texts write `е`
-- Pronunciation hints beyond stress
 - Context-based disambiguation of ambiguous words
+- Pronunciation hints beyond stress
 
 ## License and data
 
